@@ -80,7 +80,7 @@ body {
   position: relative;
   width: clamp(150px, 15vw, 214px);
   aspect-ratio: 414 / 200;
-  transform: translateX(4px);
+  transform: translateX(4.1%); /* centre the battery body, not the tip */
   filter: var(--glow);
   animation: breath 7s ease-in-out infinite;
 }
@@ -106,6 +106,7 @@ html:not([data-charge]) .b0 { display: block; }
   display: block;
   width: clamp(210px, 22vw, 320px);
   height: auto;
+  transform: translateX(1.72%); /* centre the letters, not the TM */
   filter: var(--glow);
 }
 
@@ -123,11 +124,11 @@ html:not([data-charge]) .b0 { display: block; }
 .headline {
   font-family: "Montserrat", var(--grotesk);
   font-weight: 600;
-  font-size: clamp(22px, 2.3vw, 32px);
-  letter-spacing: 0.22em;
+  font-size: clamp(16px, 1.55vw, 22px);
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--latte);
-  padding-left: 0.22em;
+  padding-left: 0.2em;
 }
 
 .sub {
@@ -138,11 +139,11 @@ html:not([data-charge]) .b0 { display: block; }
   text-transform: uppercase;
   color: var(--grey);
   padding-left: 0.18em;
-  line-height: 1.8;
+  line-height: 1.45;
 }
 
 .lane {
-  margin-top: clamp(8px, 1.2vh, 12px);
+  margin-top: clamp(16px, 2.6vh, 26px);
   font-size: clamp(10.5px, 0.85vw, 12px);
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -151,7 +152,7 @@ html:not([data-charge]) .b0 { display: block; }
 }
 
 .release {
-  margin-top: clamp(40px, 7vh, 76px);
+  margin-top: clamp(28px, 4.6vh, 50px);
   font-size: clamp(10.5px, 0.85vw, 12px);
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -200,7 +201,8 @@ html:not([data-charge]) .b0 { display: block; }
   .wordmark img { width: 216px; }
   .place, .status { font-size: 10px; }
   .sub, .lane, .release { font-size: 10px; letter-spacing: 0.16em; }
-  .sub { padding-left: 0.16em; }
+  .sub, .lane { padding-left: 0.16em; }
+  .headline { font-size: 15px; }
   .release p { padding-left: 0.16em; }
   .social a { font-size: 10px; letter-spacing: 0.18em; padding-left: 0.18em; }
   .social { gap: 2px 18px; }
@@ -208,7 +210,7 @@ html:not([data-charge]) .b0 { display: block; }
 
 @media (max-height: 720px) and (max-width: 520px) {
   .copy { margin-top: 26px; }
-  .release { margin-top: 34px; }
+  .release { margin-top: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
