@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired schranz, hard-techno, and hard-groove. In the lab.">
+  <title>NRGLAB™ — Underground Techno · Plymouth, UK</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Battery charge state: 0–4. Default 0/4. Override with ?charge=0..4 for local preview. */
+    var BATTERY_STATE = 0;
+    (function () {
+      var q = new URLSearchParams(location.search).get("charge");
+      var n = q !== null && /^[0-4]$/.test(q) ? Number(q) : BATTERY_STATE;
+      document.documentElement.setAttribute("data-charge", String(n));
+    })();
+    /* Optional ultra-minimal 0/4 state: hides the middle copy block only when charge is 0/4.
+       Default off. Turn on with MINIMAL_ZERO_STATE = true or ?minimal=1 for local preview. */
+    var MINIMAL_ZERO_STATE = false;
+    (function () {
+      var m = new URLSearchParams(location.search).get("minimal");
+      var on = m !== null ? m === "1" : MINIMAL_ZERO_STATE;
+      if (on && document.documentElement.getAttribute("data-charge") === "0") {
+        document.documentElement.setAttribute("data-minimal", "1");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="battery" role="img" aria-label="NRGLAB horizontal battery emblem">
+      <img class="b b0" src="assets/nrglab-battery-0of4.svg" alt="" width="414" height="200">
+      <img class="b b1" src="assets/nrglab-battery-1of4.svg" alt="" width="414" height="200">
+      <img class="b b2" src="assets/nrglab-battery-2of4.svg" alt="" width="414" height="200">
+      <img class="b b3" src="assets/nrglab-battery-3of4.svg" alt="" width="414" height="200">
+      <img class="b b4" src="assets/nrglab-battery-4of4.svg" alt="" width="414" height="200">
+    </div>
+
+    <h1 class="wordmark">
+      <img src="assets/wordmark-nrglab-english-latte.png" alt="NRGLAB™" width="1510" height="227">
+    </h1>
+
+    <p class="place">Plymouth, UK</p>
+
+    <div class="copy">
+      <p class="headline">In the Lab.</p>
+      <p class="sub">Plymouth underground techno.<br class="mobile-break"> A story-driven artist universe.</p>
+      <p class="lane">Schranz · Hard-Techno · Hard-Groove</p>
+    </div>
+
+    <div class="release">
+      <p>Resident: Loden Haxel.</p>
+      <p>First transmission —<br class="mobile-break"> a free 6-track launch album.</p>
+    </div>
+
+    <p class="status">Closed to submissions.</p>
+  </main>
+
+  <footer class="social-row">
+    <nav aria-label="NRGLAB social profiles">
+      <ul class="social">
+        <li><a href="https://www.instagram.com/_nrglab/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        <li><a href="https://www.facebook.com/nrglabuk" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+        <li><a href="https://soundcloud.com/nrglab" target="_blank" rel="noopener noreferrer">SoundCloud</a></li>
+        <li><a href="https://www.tiktok.com/@nrglab" target="_blank" rel="noopener noreferrer">TikTok</a></li>
+      </ul>
+    </nav>
+  </footer>
+</body>
+</html>
