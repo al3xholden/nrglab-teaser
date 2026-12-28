@@ -25,6 +25,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { background: var(--black); color: var(--latte); }
+html, body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 
 body {
   height: 100vh;
@@ -213,3 +220,196 @@ html:not([data-charge]) .b0 { display: block; }
 html[data-minimal="1"] .copy,
 html[data-minimal="1"] .release,
 html[data-minimal="1"] .status { display: none; }
+
+/* Inline battery SVG: same box as the former state <img> elements (absolute, fills .battery) */
+.battery .battery-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* Block-by-block charge-up, played ONCE on page load, hard stepped LED snap.
+   0/4 hold 0–20% (1.2s) · 1/4 20–35% (0.9s) · 2/4 35–50% (0.9s) · 3/4 50–65% (0.9s) · 4/4 from 65% (3.9s).
+   Runs once and holds the final 4/4 frame (fill-mode: forwards), so it never resets to 0/4.
+   Unlit cells are fully hidden (opacity: 0). */
+/* Default: animate on initial load in pure CSS, no JS or attribute required */
+.battery-cell { opacity: 0; }
+.battery-cell-1 { animation: battery-charge-1 6s steps(1, end) 1 forwards; }
+.battery-cell-2 { animation: battery-charge-2 6s steps(1, end) 1 forwards; }
+.battery-cell-3 { animation: battery-charge-3 6s steps(1, end) 1 forwards; }
+.battery-cell-4 { animation: battery-charge-4 6s steps(1, end) 1 forwards; }
+
+@keyframes battery-charge-1 {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes battery-charge-2 {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes battery-charge-3 {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes battery-charge-4 {
+  0% { opacity: 0; }
+  65% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* Manual override: ?charge=0..4 (or BATTERY_STATE = 0–4) pins a static block count */
+html[data-charge="0"] .battery-cell,
+html[data-charge="1"] .battery-cell,
+html[data-charge="2"] .battery-cell,
+html[data-charge="3"] .battery-cell,
+html[data-charge="4"] .battery-cell { animation: none; }
+html[data-charge="1"] .battery-cell-1,
+html[data-charge="2"] .battery-cell-1,
+html[data-charge="2"] .battery-cell-2,
+html[data-charge="3"] .battery-cell-1,
+html[data-charge="3"] .battery-cell-2,
+html[data-charge="3"] .battery-cell-3,
+html[data-charge="4"] .battery-cell { opacity: 1; }
+
+/* Reduced motion: static 0/4 hollow shell while charging; pinned states stay pinned */
+@media (prefers-reduced-motion: reduce) {
+  .battery-cell { animation: none; }
+  html:not([data-charge]) .battery-cell,
+  html[data-charge="0"] .battery-cell { opacity: 0; }
+}
+
+/* No cursor highlighting or image dragging; social links stay clickable and keyboard-accessible */
+body, body * {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img, svg {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* Cold-white side laser beams: fixed background layer behind all content and scanlines.
+   Tempo lock: 155 BPM 4/4. Quarter note = 60/155 = 0.3871s · 1 bar = 1.5484s · 2 bars = 3.0968s.
+   Centre fade is painted into each beam's own gradients (works everywhere); masks only add the screen-space side framing. */
+.laser-stage {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
+  /* Side framing: beams stay visible at the edges and fade out before the centre column */
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
+  /* One-shot power-down: when the battery reaches 4/4 at 3.9s, fade the lasers out over 0.3s and keep them off */
+  animation: laser-power-off 0.3s ease-out 3.9s 1 forwards;
+}
+@keyframes laser-power-off {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes laser-kick {
+  0%, 100% { opacity: 0.70; }
+  50% { opacity: 0.56; }
+}
+.laser {
+  position: absolute;
+  height: 4px;
+  margin-top: -2px;
+  width: 78vmax;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  /* Subtle kick pulse on each beam: one 0.3871s quarter note, peaking on each beat; opacity never exceeds 0.70 */
+  opacity: 0.70;
+  animation: laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.laser::after {
+  /* Soft cold halo hugging the core, kept faint; also fades out before the centre */
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: -3px; bottom: -3px;
+  opacity: 0.35;
+}
+/* Beam paint = lengthwise cold-white fade (baked-in centre fade) under a vertical
+   transparent-to-white-to-transparent softening layer, so rotating lines stay smooth. */
+.laser-left {
+  left: -4%;
+  transform-origin: 0 50%;
+  background-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(to right, #F4F8FF 0%, #E6F0FF 16%, rgba(230, 240, 255, 0.45) 34%, rgba(230, 240, 255, 0) 52%);
+}
+.laser-left::after {
+  background-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.25) 30%, rgba(230, 240, 255, 0) 52%);
+}
+.laser-right {
+  right: -4%;
+  transform-origin: 100% 50%;
+  background-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(to left, #F4F8FF 0%, #E6F0FF 16%, rgba(230, 240, 255, 0.45) 34%, rgba(230, 240, 255, 0) 52%);
+}
+.laser-right::after {
+  background-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.25) 30%, rgba(230, 240, 255, 0) 52%);
+}
+
+/* Primary opposing beams: 1 bar (1.5484s) per sweep. Secondary counter-beams: 2 bars (3.0968s).
+   Negative delays place each beam on a successive quarter-note of the 4/4 grid. */
+.laser-l1 { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); animation: laser-l1 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-r1 { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); animation: laser-r1 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-l2 { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); animation: laser-l2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-r2 { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); animation: laser-r2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+
+@keyframes laser-l1 { from { transform: translate3d(0, 0, 0) rotate(-24deg); } to { transform: translate3d(0, 0, 0) rotate(20deg); } }
+@keyframes laser-l2 { from { transform: translate3d(0, 0, 0) rotate(22deg); } to { transform: translate3d(0, 0, 0) rotate(-18deg); } }
+@keyframes laser-r1 { from { transform: translate3d(0, 0, 0) rotate(24deg); } to { transform: translate3d(0, 0, 0) rotate(-20deg); } }
+@keyframes laser-r2 { from { transform: translate3d(0, 0, 0) rotate(-22deg); } to { transform: translate3d(0, 0, 0) rotate(18deg); } }
+
+/* Keep teaser content above the laser layer */
+.stage { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .laser,
+  .laser-stage { animation: none; }
+  .laser-stage { opacity: 0; }
+}
+
+/* Mobile: content fills most of the width, so pull the centre fade outward to keep beams off the battery, wordmark and text */
+@media (max-width: 520px) {
+  .laser-stage {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
+    mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
+  }
+  .laser-left {
+    background-image:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+      linear-gradient(to right, #F4F8FF 0%, #E6F0FF 5%, rgba(230, 240, 255, 0.3) 9%, rgba(230, 240, 255, 0) 15%);
+  }
+  .laser-left::after {
+    background-image:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+      linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.18) 8%, rgba(230, 240, 255, 0) 15%);
+  }
+  .laser-right {
+    background-image:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+      linear-gradient(to left, #F4F8FF 0%, #E6F0FF 5%, rgba(230, 240, 255, 0.3) 9%, rgba(230, 240, 255, 0) 15%);
+  }
+  .laser-right::after {
+    background-image:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
+      linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.18) 8%, rgba(230, 240, 255, 0) 15%);
+  }
+}

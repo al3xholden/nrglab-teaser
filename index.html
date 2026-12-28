@@ -9,12 +9,16 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script>
-    /* Battery charge state: 0–4. Default 0/4. Override with ?charge=0..4 for local preview. */
-    var BATTERY_STATE = 0;
+    /* Battery charge state. By default the battery charges in pure CSS (0/4 → 1/4 → 2/4 → 3/4 → 4/4 loop),
+       with no JS needed. To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
+       JS then adds data-charge="0".."4" and CSS shows that static state instead. */
+    var BATTERY_STATE = 'charging';
     (function () {
       var q = new URLSearchParams(location.search).get("charge");
-      var n = q !== null && /^[0-4]$/.test(q) ? Number(q) : BATTERY_STATE;
-      document.documentElement.setAttribute("data-charge", String(n));
+      var n = q !== null && /^[0-4]$/.test(q) ? q : BATTERY_STATE;
+      if (/^[0-4]$/.test(String(n))) {
+        document.documentElement.setAttribute("data-charge", String(n));
+      }
     })();
     /* Optional ultra-minimal 0/4 state: hides the middle copy block only when charge is 0/4.
        Default off. Turn on with MINIMAL_ZERO_STATE = true or ?minimal=1 for local preview. */
@@ -29,20 +33,29 @@
   </script>
 </head>
 <body>
+  <div class="laser-stage" aria-hidden="true">
+    <span class="laser laser-left laser-l1"></span>
+    <span class="laser laser-left laser-l2"></span>
+    <span class="laser laser-right laser-r1"></span>
+    <span class="laser laser-right laser-r2"></span>
+  </div>
   <div class="grain" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
 
   <main class="stage">
     <div class="battery" role="img" aria-label="NRGLAB horizontal battery emblem">
-      <img class="b b0" src="assets/nrglab-battery-0of4.svg" alt="" width="414" height="200">
-      <img class="b b1" src="assets/nrglab-battery-1of4.svg" alt="" width="414" height="200">
-      <img class="b b2" src="assets/nrglab-battery-2of4.svg" alt="" width="414" height="200">
-      <img class="b b3" src="assets/nrglab-battery-3of4.svg" alt="" width="414" height="200">
-      <img class="b b4" src="assets/nrglab-battery-4of4.svg" alt="" width="414" height="200">
+      <svg class="battery-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 200" width="414" height="200" aria-hidden="true" focusable="false">
+        <rect x="10" y="10" width="360" height="180" fill="none" stroke="#FFF8E7" stroke-width="14"/>
+        <rect x="384" y="64" width="20" height="72" fill="#FFF8E7"/>
+        <rect class="battery-cell battery-cell-1" x="28" y="28" width="72" height="144" fill="#FFF8E7"/>
+        <rect class="battery-cell battery-cell-2" x="112" y="28" width="72" height="144" fill="#FFF8E7"/>
+        <rect class="battery-cell battery-cell-3" x="196" y="28" width="72" height="144" fill="#FFF8E7"/>
+        <rect class="battery-cell battery-cell-4" x="280" y="28" width="72" height="144" fill="#FFF8E7"/>
+      </svg>
     </div>
 
     <h1 class="wordmark">
-      <img src="assets/wordmark-nrglab-english-latte.png" alt="NRGLAB™" width="1510" height="227">
+      <img draggable="false" src="assets/wordmark-nrglab-english-latte.png" alt="NRGLAB™" width="1510" height="227">
     </h1>
 
     <p class="place">Plymouth, UK</p>
@@ -54,8 +67,7 @@
     </div>
 
     <div class="release">
-      <p>Resident: Loden Haxel.</p>
-      <p>First transmission —<br class="mobile-break"> a free 6-track launch album.</p>
+      <p>Launch pending in 2027.</p>
     </div>
 
     <p class="status">Closed to submissions.</p>
@@ -67,7 +79,6 @@
         <li><a href="https://www.instagram.com/_nrglab/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
         <li><a href="https://www.facebook.com/nrglabuk" target="_blank" rel="noopener noreferrer">Facebook</a></li>
         <li><a href="https://soundcloud.com/nrglab" target="_blank" rel="noopener noreferrer">SoundCloud</a></li>
-        <li><a href="https://www.tiktok.com/@nrglab" target="_blank" rel="noopener noreferrer">TikTok</a></li>
       </ul>
     </nav>
   </footer>
