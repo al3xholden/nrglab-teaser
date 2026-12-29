@@ -238,35 +238,31 @@ html[data-minimal="1"] .status { display: none; }
   display: block;
 }
 
-/* Block-by-block charge-up on a 4-bar 155 BPM cycle, hard stepped LED snap.
-   1/4 at 1 bar · 2/4 at 2 bars · 3/4 at 2.5 bars · 4/4 at 3 bars, held through bar 4.
-   Full lands on a bar boundary, which is also when the laser pattern morph begins.
-   Unlit cells are fully hidden (opacity: 0). */
+/* Block-by-block charge-up once on load, over the same 4-bar 155 BPM span, hard stepped LED snap.
+   1/4 at 1 bar · 2/4 at 2 bars · 3/4 at 2.5 bars · 4/4 at 3 bars, then held full.
+   Full lands on a bar boundary, which is also when the first laser pattern morph begins.
+   The fill does not loop or empty. Unlit cells are fully hidden (opacity: 0). */
 .battery-cell { opacity: 0; }
-.battery-cell-1 { animation: battery-charge-1 var(--battery-cycle) steps(1, end) infinite; }
-.battery-cell-2 { animation: battery-charge-2 var(--battery-cycle) steps(1, end) infinite; }
-.battery-cell-3 { animation: battery-charge-3 var(--battery-cycle) steps(1, end) infinite; }
-.battery-cell-4 { animation: battery-charge-4 var(--battery-cycle) steps(1, end) infinite; }
+.battery-cell-1 { animation: battery-charge-1 var(--battery-cycle) steps(1, end) 1 forwards; }
+.battery-cell-2 { animation: battery-charge-2 var(--battery-cycle) steps(1, end) 1 forwards; }
+.battery-cell-3 { animation: battery-charge-3 var(--battery-cycle) steps(1, end) 1 forwards; }
+.battery-cell-4 { animation: battery-charge-4 var(--battery-cycle) steps(1, end) 1 forwards; }
 
 @keyframes battery-charge-1 {
   0%, 24.99% { opacity: 0; }
-  25%, 99.99% { opacity: 1; }
-  100% { opacity: 0; }
+  25%, 100% { opacity: 1; }
 }
 @keyframes battery-charge-2 {
   0%, 49.99% { opacity: 0; }
-  50%, 99.99% { opacity: 1; }
-  100% { opacity: 0; }
+  50%, 100% { opacity: 1; }
 }
 @keyframes battery-charge-3 {
   0%, 62.49% { opacity: 0; }
-  62.5%, 99.99% { opacity: 1; }
-  100% { opacity: 0; }
+  62.5%, 100% { opacity: 1; }
 }
 @keyframes battery-charge-4 {
   0%, 74.99% { opacity: 0; }
-  75%, 99.99% { opacity: 1; }
-  100% { opacity: 0; }
+  75%, 100% { opacity: 1; }
 }
 
 /* Manual override: ?charge=0..4 (or BATTERY_STATE = 0–4) pins a static block count */
@@ -283,10 +279,10 @@ html[data-charge="3"] .battery-cell-2,
 html[data-charge="3"] .battery-cell-3,
 html[data-charge="4"] .battery-cell { opacity: 1; }
 
-/* Reduced motion: static 0/4 hollow shell while charging; pinned states stay pinned */
+/* Reduced motion: static full battery on the default page; pinned states stay pinned */
 @media (prefers-reduced-motion: reduce) {
   .battery-cell { animation: none; }
-  html:not([data-charge]) .battery-cell,
+  html:not([data-charge]) .battery-cell { opacity: 1; }
   html[data-charge="0"] .battery-cell { opacity: 0; }
 }
 

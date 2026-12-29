@@ -11,10 +11,10 @@
   <link rel="icon" href="favicon-16.png?v=20261229g" type="image/png" sizes="16x16">
   <link rel="shortcut icon" href="favicon.ico?v=20261229g">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261229g" sizes="180x180">
-  <link rel="stylesheet" href="styles.css?v=20261229f">
+  <link rel="stylesheet" href="styles.css?v=20261229h">
   <script>
-    /* Battery charge state. By default the battery charges on a 4-bar 155 BPM loop
-       (4 bars = 16 beats = 6.1935s), reaching full on a bar boundary.
+    /* Battery charge state. By default the battery charges once on load across 4 bars at 155 BPM
+       (4 bars = 16 beats = 6.1935s), reaching full on a bar boundary, then stays full.
        To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
        JS then adds data-charge="0".."4" and CSS shows that static state instead. */
     var BATTERY_STATE = 'charging';
