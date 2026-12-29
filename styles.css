@@ -347,36 +347,36 @@ img, svg {
     radial-gradient(ellipse at 60% 55%, rgba(126, 130, 133, 0.55) 0%, rgba(126, 130, 133, 0) 62%);
 }
 
-.fog-l1 { width: 46vmax; height: 34vmax; left: -18vmax; top: 6%; animation: plume-drift-l1 8.4s ease-in-out infinite; }
-.fog-l2 { width: 40vmax; height: 30vmax; left: -14vmax; top: 28%; animation: plume-drift-l2 10.2s ease-in-out infinite; }
-.fog-l3 { width: 44vmax; height: 32vmax; left: -16vmax; top: 50%; animation: plume-drift-l3 9.1s ease-in-out infinite; }
-.fog-l4 { width: 38vmax; height: 28vmax; left: -12vmax; top: 68%; animation: plume-drift-l4 11.4s ease-in-out infinite; }
-.fog-r1 { width: 44vmax; height: 33vmax; right: -18vmax; top: 8%; animation: plume-drift-r1 9.6s ease-in-out infinite; }
-.fog-r2 { width: 41vmax; height: 31vmax; right: -14vmax; top: 30%; animation: plume-drift-r2 8.8s ease-in-out infinite; }
-.fog-r3 { width: 45vmax; height: 32vmax; right: -16vmax; top: 52%; animation: plume-drift-r3 10.8s ease-in-out infinite; }
-.fog-r4 { width: 37vmax; height: 27vmax; right: -12vmax; top: 70%; animation: plume-drift-r4 7.8s ease-in-out infinite; }
+.fog-l1 { width: 46vmax; height: 34vmax; left: -18vmax; top: 6%; animation: plume-drift-l1 16.8s ease-in-out infinite; }
+.fog-l2 { width: 40vmax; height: 30vmax; left: -14vmax; top: 28%; animation: plume-drift-l2 20.4s ease-in-out infinite; }
+.fog-l3 { width: 44vmax; height: 32vmax; left: -16vmax; top: 50%; animation: plume-drift-l3 18.2s ease-in-out infinite; }
+.fog-l4 { width: 38vmax; height: 28vmax; left: -12vmax; top: 68%; animation: plume-drift-l4 22.8s ease-in-out infinite; }
+.fog-r1 { width: 44vmax; height: 33vmax; right: -18vmax; top: 8%; animation: plume-drift-r1 19.2s ease-in-out infinite; }
+.fog-r2 { width: 41vmax; height: 31vmax; right: -14vmax; top: 30%; animation: plume-drift-r2 17.6s ease-in-out infinite; }
+.fog-r3 { width: 45vmax; height: 32vmax; right: -16vmax; top: 52%; animation: plume-drift-r3 21.6s ease-in-out infinite; }
+.fog-r4 { width: 37vmax; height: 27vmax; right: -12vmax; top: 70%; animation: plume-drift-r4 15.6s ease-in-out infinite; }
 
-.fog-l1 .fog-puff { animation: plume-billow-a 6.2s ease-in-out infinite; }
-.fog-l2 .fog-puff { animation: plume-billow-b 7.4s ease-in-out infinite; }
-.fog-l3 .fog-puff { animation: plume-billow-c 5.8s ease-in-out infinite; }
-.fog-l4 .fog-puff { animation: plume-billow-d 8.1s ease-in-out infinite; }
-.fog-r1 .fog-puff { animation: plume-billow-b 6.8s ease-in-out infinite; }
-.fog-r2 .fog-puff { animation: plume-billow-a 7.1s ease-in-out infinite; }
-.fog-r3 .fog-puff { animation: plume-billow-d 5.6s ease-in-out infinite; }
-.fog-r4 .fog-puff { animation: plume-billow-c 7.9s ease-in-out infinite; }
+.fog-l1 .fog-puff { animation: plume-billow-a 12.4s ease-in-out infinite; }
+.fog-l2 .fog-puff { animation: plume-billow-b 14.8s ease-in-out infinite; }
+.fog-l3 .fog-puff { animation: plume-billow-c 11.6s ease-in-out infinite; }
+.fog-l4 .fog-puff { animation: plume-billow-d 16.2s ease-in-out infinite; }
+.fog-r1 .fog-puff { animation: plume-billow-b 13.6s ease-in-out infinite; }
+.fog-r2 .fog-puff { animation: plume-billow-a 14.2s ease-in-out infinite; }
+.fog-r3 .fog-puff { animation: plume-billow-d 11.2s ease-in-out infinite; }
+.fog-r4 .fog-puff { animation: plume-billow-c 15.8s ease-in-out infinite; }
 
-.fog-w1 { width: 28vmax; height: 12vmax; left: -6vmax; top: 22%; animation: wisp-curl-l1 5.4s ease-in-out infinite; }
-.fog-w2 { width: 24vmax; height: 10vmax; left: -4vmax; top: 58%; animation: wisp-curl-l2 6.6s ease-in-out infinite; }
-.fog-w3 { width: 22vmax; height: 11vmax; left: 2vmax; top: 38%; animation: wisp-curl-l3 7.2s ease-in-out infinite; }
-.fog-w4 { width: 28vmax; height: 12vmax; right: -6vmax; top: 24%; animation: wisp-curl-r1 5.9s ease-in-out infinite; }
-.fog-w5 { width: 24vmax; height: 10vmax; right: -4vmax; top: 60%; animation: wisp-curl-r2 6.3s ease-in-out infinite; }
-.fog-w6 { width: 22vmax; height: 11vmax; right: 2vmax; top: 40%; animation: wisp-curl-r3 7.6s ease-in-out infinite; }
-.fog-c1 { width: 42vmax; height: 30vmax; left: 28%; top: 18%; animation: plume-drift-c1 9.4s ease-in-out infinite; }
-.fog-c2 { width: 38vmax; height: 28vmax; left: 32%; top: 48%; animation: plume-drift-c2 8.2s ease-in-out infinite; }
-.fog-c1 .fog-puff { animation: plume-billow-c 6.4s ease-in-out infinite; }
-.fog-c2 .fog-puff { animation: plume-billow-a 7.3s ease-in-out infinite; }
-.fog-w7 { width: 26vmax; height: 10vmax; left: 22%; top: 32%; animation: wisp-curl-c1 6.1s ease-in-out infinite; }
-.fog-w8 { width: 24vmax; height: 11vmax; left: 48%; top: 54%; animation: wisp-curl-c2 5.7s ease-in-out infinite; }
+.fog-w1 { width: 28vmax; height: 12vmax; left: -6vmax; top: 22%; animation: wisp-curl-l1 10.8s ease-in-out infinite; }
+.fog-w2 { width: 24vmax; height: 10vmax; left: -4vmax; top: 58%; animation: wisp-curl-l2 13.2s ease-in-out infinite; }
+.fog-w3 { width: 22vmax; height: 11vmax; left: 2vmax; top: 38%; animation: wisp-curl-l3 14.4s ease-in-out infinite; }
+.fog-w4 { width: 28vmax; height: 12vmax; right: -6vmax; top: 24%; animation: wisp-curl-r1 11.8s ease-in-out infinite; }
+.fog-w5 { width: 24vmax; height: 10vmax; right: -4vmax; top: 60%; animation: wisp-curl-r2 12.6s ease-in-out infinite; }
+.fog-w6 { width: 22vmax; height: 11vmax; right: 2vmax; top: 40%; animation: wisp-curl-r3 15.2s ease-in-out infinite; }
+.fog-c1 { width: 42vmax; height: 30vmax; left: 28%; top: 18%; animation: plume-drift-c1 18.8s ease-in-out infinite; }
+.fog-c2 { width: 38vmax; height: 28vmax; left: 32%; top: 48%; animation: plume-drift-c2 16.4s ease-in-out infinite; }
+.fog-c1 .fog-puff { animation: plume-billow-c 12.8s ease-in-out infinite; }
+.fog-c2 .fog-puff { animation: plume-billow-a 14.6s ease-in-out infinite; }
+.fog-w7 { width: 26vmax; height: 10vmax; left: 22%; top: 32%; animation: wisp-curl-c1 12.2s ease-in-out infinite; }
+.fog-w8 { width: 24vmax; height: 11vmax; left: 48%; top: 54%; animation: wisp-curl-c2 11.4s ease-in-out infinite; }
 
 @keyframes plume-drift-l1 {
   0% { transform: translate3d(0, 14%, 0) rotate(-12deg); }
