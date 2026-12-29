@@ -7,7 +7,19 @@
   <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired techno, hard-groove, and schranz. In the lab.">
   <title>NRGLAB™ — Underground Techno · Plymouth, UK</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261229f">
+  <link rel="stylesheet" href="styles.css?v=20261229g">
+  <script>
+    /* Poster fallback if WebGL is missing. The 3D module also sets this class on failure. */
+    (function () {
+      try {
+        var probe = document.createElement("canvas");
+        var gl = probe.getContext("webgl2") || probe.getContext("webgl") || probe.getContext("experimental-webgl");
+        if (!gl) document.documentElement.classList.add("lab-fallback");
+      } catch (err) {
+        document.documentElement.classList.add("lab-fallback");
+      }
+    })();
+  </script>
   <script>
     /* Battery charge state. By default the battery charges on a 4-bar 155 BPM loop
        (4 bars = 16 beats = 6.1935s), reaching full on a bar boundary.
@@ -34,6 +46,8 @@
   </script>
 </head>
 <body>
+  <canvas class="lab-canvas" id="lab-canvas" aria-hidden="true"></canvas>
+  <div class="lab-shade" aria-hidden="true"></div>
   <div class="fog-stage" aria-hidden="true">
     <span class="fog-plume fog-l1"><span class="fog-puff"></span></span>
     <span class="fog-plume fog-l2"><span class="fog-puff"></span></span>
@@ -103,5 +117,15 @@
       </ul>
     </nav>
   </footer>
+  <script type="module">
+    import("./js/lab-scene.js").catch(function () {
+      document.documentElement.classList.add("lab-fallback");
+    });
+  </script>
+  <noscript>
+    <style>
+      html, body { background: #000 url("assets/lab-poster.jpg") center / cover no-repeat; }
+    </style>
+  </noscript>
 </body>
 </html>

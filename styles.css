@@ -35,6 +35,39 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { background: var(--black); color: var(--latte); }
+
+/* Full-viewport abandoned-lab canvas, behind smoke, lasers, content and grain.
+   z-index 0 matches the smoke layer; DOM order keeps the canvas underneath.
+   Negative z-index would hide the canvas behind the body background. */
+.lab-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Darken the centre-upper text column so cream copy stays readable over the room. */
+.lab-shade {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 78% 62% at 50% 36%, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.2) 46%, rgba(0, 0, 0, 0) 74%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.08) 38%, rgba(0, 0, 0, 0.26) 100%);
+}
+html.lab-fallback,
+html.lab-fallback body {
+  background-color: #000;
+  background-image: url("assets/lab-poster.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+html.lab-fallback .lab-canvas,
+html.lab-fallback .lab-shade { display: none; }
 html, body {
   -webkit-user-select: none;
   -moz-user-select: none;
