@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired schranz, hard-techno, and hard-groove. In the lab.">
+  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired techno, hard-groove, and schranz. In the lab.">
   <title>NRGLAB™ — Underground Techno · Plymouth, UK</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261229d">
+  <link rel="stylesheet" href="styles.css?v=20261229e">
   <script>
-    /* Battery charge state. By default the battery charges in a 6s loop (0/4 → 1/4 → 2/4 → 3/4 → 4/4),
-       reaching full at 3.9s. To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
+    /* Battery charge state. By default the battery charges on a 4-bar 155 BPM loop
+       (4 bars = 16 beats = 6.1935s), reaching full on a bar boundary.
+       To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
        JS then adds data-charge="0".."4" and CSS shows that static state instead. */
     var BATTERY_STATE = 'charging';
     (function () {
@@ -29,22 +30,6 @@
       if (on && document.documentElement.getAttribute("data-charge") === "0") {
         document.documentElement.setAttribute("data-minimal", "1");
       }
-    })();
-    /* Laser angle patterns cycle 1 → 2 → 3 → 1 each time the charging battery reaches full at 3.9s.
-       Pinned ?charge= states and reduced motion leave the default pattern alone. */
-    (function () {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (document.documentElement.hasAttribute("data-charge")) return;
-      var pattern = 1;
-      document.documentElement.setAttribute("data-laser-pattern", "1");
-      function advance() {
-        pattern = pattern === 3 ? 1 : pattern + 1;
-        document.documentElement.setAttribute("data-laser-pattern", String(pattern));
-      }
-      setTimeout(function () {
-        advance();
-        setInterval(advance, 6000);
-      }, 3900);
     })();
   </script>
 </head>
@@ -93,12 +78,13 @@
       <img draggable="false" src="assets/wordmark-nrglab-english-latte.png" alt="NRGLAB™" width="1510" height="227">
     </h1>
 
+    <p class="headline">WE ARE IN THE LAB.</p>
+
     <p class="place">Plymouth, UK</p>
 
     <div class="copy">
-      <p class="headline">WE ARE IN THE LAB.</p>
       <p class="sub">In Pursuit of NRG.<br class="mobile-break"> A story-driven artist universe.</p>
-      <p class="lane">Schranz · Hard-Techno · Hard-Groove</p>
+      <p class="lane">Techno · Hard-Groove · Schranz</p>
     </div>
 
     <div class="release">

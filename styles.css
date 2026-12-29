@@ -26,6 +26,10 @@
   --grotesk: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", "DejaVu Sans Mono", monospace;
   --glow: drop-shadow(0 0 14px rgba(255, 248, 231, 0.12));
+  --beat: calc(60s / 155);
+  --bar: calc(var(--beat) * 4);
+  --battery-cycle: calc(var(--bar) * 4);
+  --laser-cycle: calc(var(--bar) * 12);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -105,18 +109,8 @@ html:not([data-charge]) .b0 { display: block; }
   filter: var(--glow);
 }
 
-.place {
-  margin-top: clamp(16px, 2.4vh, 26px);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--grey);
-  padding-left: 0.22em;
-}
-
-.copy { margin-top: clamp(30px, 5.6vh, 60px); }
-
 .headline {
+  margin-top: clamp(16px, 2.6vh, 28px);
   font-family: "Montserrat", var(--grotesk);
   font-weight: 600;
   font-size: clamp(16px, 1.55vw, 22px);
@@ -126,9 +120,20 @@ html:not([data-charge]) .b0 { display: block; }
   padding-left: 0.2em;
 }
 
+.place {
+  margin-top: clamp(12px, 1.8vh, 18px);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--grey);
+  padding-left: 0.22em;
+}
+
+.copy { margin-top: clamp(22px, 4vh, 42px); }
+
 .sub {
   text-wrap: balance;
-  margin-top: clamp(12px, 1.8vh, 18px);
+  margin-top: 0;
   font-size: clamp(10.5px, 0.85vw, 12px);
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -204,7 +209,8 @@ html:not([data-charge]) .b0 { display: block; }
 }
 
 @media (max-height: 720px) and (max-width: 520px) {
-  .copy { margin-top: 26px; }
+  .headline { margin-top: 14px; }
+  .copy { margin-top: 20px; }
   .release { margin-top: 26px; }
 }
 
@@ -220,6 +226,7 @@ html:not([data-charge]) .b0 { display: block; }
 }
 
 /* Optional ultra-minimal 0/4 state */
+html[data-minimal="1"] .headline,
 html[data-minimal="1"] .copy,
 html[data-minimal="1"] .release,
 html[data-minimal="1"] .status { display: none; }
@@ -231,35 +238,34 @@ html[data-minimal="1"] .status { display: none; }
   display: block;
 }
 
-/* Block-by-block charge-up, looping every 6s, hard stepped LED snap.
-   0/4 hold 0–20% (1.2s) · 1/4 20–35% (0.9s) · 2/4 35–50% (0.9s) · 3/4 50–65% (0.9s) · 4/4 from 65% (3.9s).
-   Holds 4/4 until the cycle ends, then resets to 0/4 for the next fill.
+/* Block-by-block charge-up on a 4-bar 155 BPM cycle, hard stepped LED snap.
+   1/4 at 1 bar · 2/4 at 2 bars · 3/4 at 2.5 bars · 4/4 at 3 bars, held through bar 4.
+   Full lands on a bar boundary, which is also when the laser pattern morph begins.
    Unlit cells are fully hidden (opacity: 0). */
-/* Default: animate on initial load, no JS or attribute required */
 .battery-cell { opacity: 0; }
-.battery-cell-1 { animation: battery-charge-1 6s steps(1, end) infinite; }
-.battery-cell-2 { animation: battery-charge-2 6s steps(1, end) infinite; }
-.battery-cell-3 { animation: battery-charge-3 6s steps(1, end) infinite; }
-.battery-cell-4 { animation: battery-charge-4 6s steps(1, end) infinite; }
+.battery-cell-1 { animation: battery-charge-1 var(--battery-cycle) steps(1, end) infinite; }
+.battery-cell-2 { animation: battery-charge-2 var(--battery-cycle) steps(1, end) infinite; }
+.battery-cell-3 { animation: battery-charge-3 var(--battery-cycle) steps(1, end) infinite; }
+.battery-cell-4 { animation: battery-charge-4 var(--battery-cycle) steps(1, end) infinite; }
 
 @keyframes battery-charge-1 {
-  0%, 19.99% { opacity: 0; }
-  20%, 99.99% { opacity: 1; }
+  0%, 24.99% { opacity: 0; }
+  25%, 99.99% { opacity: 1; }
   100% { opacity: 0; }
 }
 @keyframes battery-charge-2 {
-  0%, 34.99% { opacity: 0; }
-  35%, 99.99% { opacity: 1; }
-  100% { opacity: 0; }
-}
-@keyframes battery-charge-3 {
   0%, 49.99% { opacity: 0; }
   50%, 99.99% { opacity: 1; }
   100% { opacity: 0; }
 }
+@keyframes battery-charge-3 {
+  0%, 62.49% { opacity: 0; }
+  62.5%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
+}
 @keyframes battery-charge-4 {
-  0%, 64.99% { opacity: 0; }
-  65%, 99.99% { opacity: 1; }
+  0%, 74.99% { opacity: 0; }
+  75%, 99.99% { opacity: 1; }
   100% { opacity: 0; }
 }
 
@@ -516,19 +522,6 @@ img, svg {
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
   mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
 }
-/* Charging loop: when the battery reaches 4/4 at 3.9s, dip the lasers and bring them back on the next angle pattern */
-html:not([data-charge]) .laser-stage {
-  animation: laser-restart 6s linear infinite;
-}
-html[data-charge] .laser-stage {
-  animation: none;
-  opacity: 1;
-}
-@keyframes laser-restart {
-  0%, 64.9% { opacity: 1; }
-  70% { opacity: 0; }
-  76%, 100% { opacity: 1; }
-}
 @keyframes laser-kick {
   0%, 100% { opacity: 0.70; }
   50% { opacity: 0.56; }
@@ -544,7 +537,7 @@ html[data-charge] .laser-stage {
   transform-style: preserve-3d;
   /* Subtle kick pulse on each beam: one 0.3871s quarter note, peaking on each beat; opacity never exceeds 0.70 */
   opacity: 0.70;
-  animation: laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation: laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 .laser::after {
   /* Soft cold halo hugging the core, kept faint; also fades out before the centre */
@@ -583,36 +576,79 @@ html[data-charge] .laser-stage {
 
 /* Primary opposing beams: 1 bar (1.5484s) per sweep. Secondary counter-beams: 2 bars (3.0968s).
    Negative delays place each beam on a successive quarter-note of the 4/4 grid. */
-.laser-l1 { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); animation: laser-l1 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.laser-r1 { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); animation: laser-r1 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.laser-l2 { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); animation: laser-l2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.laser-r2 { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); animation: laser-r2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-l1 { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); animation: laser-l1 var(--bar) cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-r1 { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); animation: laser-r1 var(--bar) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--bar) / -2) infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-l2 { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); animation: laser-l2 calc(var(--bar) * 2) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--beat) * -1) infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-r2 { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); animation: laser-r2 calc(var(--bar) * 2) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--beat) * -3) infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 
 @keyframes laser-l1 { from { transform: translate3d(0, 0, 0) rotate(-24deg); } to { transform: translate3d(0, 0, 0) rotate(20deg); } }
 @keyframes laser-l2 { from { transform: translate3d(0, 0, 0) rotate(22deg); } to { transform: translate3d(0, 0, 0) rotate(-18deg); } }
 @keyframes laser-r1 { from { transform: translate3d(0, 0, 0) rotate(24deg); } to { transform: translate3d(0, 0, 0) rotate(-20deg); } }
 @keyframes laser-r2 { from { transform: translate3d(0, 0, 0) rotate(-22deg); } to { transform: translate3d(0, 0, 0) rotate(18deg); } }
 
-/* Pattern 1 is the default opening fan above.
-   Pattern 2: steeper cross, beams start nearer the top and bottom edges.
-   Pattern 3: shallower sweep, beams sit closer to the horizontal midline. */
-html[data-laser-pattern="2"] .laser-l1 { top: 22%; transform: translate3d(0, 0, 0) rotate(-38deg); animation: laser-l1-p2 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="2"] .laser-r1 { top: 28%; transform: translate3d(0, 0, 0) rotate(38deg); animation: laser-r1-p2 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="2"] .laser-l2 { top: 78%; transform: translate3d(0, 0, 0) rotate(36deg); animation: laser-l2-p2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="2"] .laser-r2 { top: 72%; transform: translate3d(0, 0, 0) rotate(-36deg); animation: laser-r2-p2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="3"] .laser-l1 { top: 38%; transform: translate3d(0, 0, 0) rotate(-12deg); animation: laser-l1-p3 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="3"] .laser-r1 { top: 42%; transform: translate3d(0, 0, 0) rotate(12deg); animation: laser-r1-p3 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="3"] .laser-l2 { top: 58%; transform: translate3d(0, 0, 0) rotate(10deg); animation: laser-l2-p3 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-html[data-laser-pattern="3"] .laser-r2 { top: 54%; transform: translate3d(0, 0, 0) rotate(-10deg); animation: laser-r2-p3 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+/* Charging loop: one continuous 12-bar timeline. Each pattern sweeps for 3 bars,
+   then morphs into the next pattern across the hold bar after the battery hits full.
+   No opacity dip and no animation restart, including the wrap from pattern 3 back to 1.
+   Pattern 1: opening fan. Pattern 2: steeper cross. Pattern 3: shallower midline sweep. */
+html:not([data-charge]) .laser-l1 { animation: laser-l1-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html:not([data-charge]) .laser-r1 { animation: laser-r1-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html:not([data-charge]) .laser-l2 { animation: laser-l2-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html:not([data-charge]) .laser-r2 { animation: laser-r2-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 
-@keyframes laser-l1-p2 { from { transform: translate3d(0, 0, 0) rotate(-38deg); } to { transform: translate3d(0, 0, 0) rotate(8deg); } }
-@keyframes laser-l2-p2 { from { transform: translate3d(0, 0, 0) rotate(36deg); } to { transform: translate3d(0, 0, 0) rotate(-10deg); } }
-@keyframes laser-r1-p2 { from { transform: translate3d(0, 0, 0) rotate(38deg); } to { transform: translate3d(0, 0, 0) rotate(-8deg); } }
-@keyframes laser-r2-p2 { from { transform: translate3d(0, 0, 0) rotate(-36deg); } to { transform: translate3d(0, 0, 0) rotate(10deg); } }
-@keyframes laser-l1-p3 { from { transform: translate3d(0, 0, 0) rotate(-12deg); } to { transform: translate3d(0, 0, 0) rotate(28deg); } }
-@keyframes laser-l2-p3 { from { transform: translate3d(0, 0, 0) rotate(10deg); } to { transform: translate3d(0, 0, 0) rotate(-26deg); } }
-@keyframes laser-r1-p3 { from { transform: translate3d(0, 0, 0) rotate(12deg); } to { transform: translate3d(0, 0, 0) rotate(-28deg); } }
-@keyframes laser-r2-p3 { from { transform: translate3d(0, 0, 0) rotate(-10deg); } to { transform: translate3d(0, 0, 0) rotate(26deg); } }
+@keyframes laser-l1-cycle {
+  0% { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); }
+  8.333% { top: 30%; transform: translate3d(0, 0, 0) rotate(20deg); }
+  16.667% { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); }
+  25% { top: 30%; transform: translate3d(0, 0, 0) rotate(20deg); }
+  33.333% { top: 22%; transform: translate3d(0, 0, 0) rotate(-38deg); }
+  41.667% { top: 22%; transform: translate3d(0, 0, 0) rotate(8deg); }
+  50% { top: 22%; transform: translate3d(0, 0, 0) rotate(-38deg); }
+  58.333% { top: 22%; transform: translate3d(0, 0, 0) rotate(8deg); }
+  66.667% { top: 38%; transform: translate3d(0, 0, 0) rotate(-12deg); }
+  75% { top: 38%; transform: translate3d(0, 0, 0) rotate(28deg); }
+  83.333% { top: 38%; transform: translate3d(0, 0, 0) rotate(-12deg); }
+  91.667% { top: 38%; transform: translate3d(0, 0, 0) rotate(28deg); }
+  100% { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); }
+}
+@keyframes laser-r1-cycle {
+  0% { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); }
+  8.333% { top: 36%; transform: translate3d(0, 0, 0) rotate(-20deg); }
+  16.667% { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); }
+  25% { top: 36%; transform: translate3d(0, 0, 0) rotate(-20deg); }
+  33.333% { top: 28%; transform: translate3d(0, 0, 0) rotate(38deg); }
+  41.667% { top: 28%; transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { top: 28%; transform: translate3d(0, 0, 0) rotate(38deg); }
+  58.333% { top: 28%; transform: translate3d(0, 0, 0) rotate(-8deg); }
+  66.667% { top: 42%; transform: translate3d(0, 0, 0) rotate(12deg); }
+  75% { top: 42%; transform: translate3d(0, 0, 0) rotate(-28deg); }
+  83.333% { top: 42%; transform: translate3d(0, 0, 0) rotate(12deg); }
+  91.667% { top: 42%; transform: translate3d(0, 0, 0) rotate(-28deg); }
+  100% { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); }
+}
+@keyframes laser-l2-cycle {
+  0% { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); }
+  16.667% { top: 70%; transform: translate3d(0, 0, 0) rotate(-18deg); }
+  25% { top: 70%; transform: translate3d(0, 0, 0) rotate(2deg); }
+  33.333% { top: 78%; transform: translate3d(0, 0, 0) rotate(36deg); }
+  50% { top: 78%; transform: translate3d(0, 0, 0) rotate(-10deg); }
+  58.333% { top: 78%; transform: translate3d(0, 0, 0) rotate(13deg); }
+  66.667% { top: 58%; transform: translate3d(0, 0, 0) rotate(10deg); }
+  83.333% { top: 58%; transform: translate3d(0, 0, 0) rotate(-26deg); }
+  91.667% { top: 58%; transform: translate3d(0, 0, 0) rotate(-8deg); }
+  100% { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); }
+}
+@keyframes laser-r2-cycle {
+  0% { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); }
+  16.667% { top: 64%; transform: translate3d(0, 0, 0) rotate(18deg); }
+  25% { top: 64%; transform: translate3d(0, 0, 0) rotate(-2deg); }
+  33.333% { top: 72%; transform: translate3d(0, 0, 0) rotate(-36deg); }
+  50% { top: 72%; transform: translate3d(0, 0, 0) rotate(10deg); }
+  58.333% { top: 72%; transform: translate3d(0, 0, 0) rotate(-13deg); }
+  66.667% { top: 54%; transform: translate3d(0, 0, 0) rotate(-10deg); }
+  83.333% { top: 54%; transform: translate3d(0, 0, 0) rotate(26deg); }
+  91.667% { top: 54%; transform: translate3d(0, 0, 0) rotate(8deg); }
+  100% { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); }
+}
 
 /* Keep teaser content above the laser layer */
 .stage { z-index: 2; }
@@ -620,10 +656,11 @@ html[data-laser-pattern="3"] .laser-r2 { top: 54%; transform: translate3d(0, 0, 
 @media (prefers-reduced-motion: reduce) {
   .laser,
   .laser-stage,
-  html:not([data-charge]) .laser-stage { animation: none; }
-  .laser-stage,
-  html:not([data-charge]) .laser-stage,
-  html[data-charge] .laser-stage { opacity: 0; }
+  html:not([data-charge]) .laser-l1,
+  html:not([data-charge]) .laser-r1,
+  html:not([data-charge]) .laser-l2,
+  html:not([data-charge]) .laser-r2 { animation: none; }
+  .laser-stage { opacity: 0; }
   .fog-plume,
   .fog-plume .fog-puff,
   .fog-wisp { animation: none; }
