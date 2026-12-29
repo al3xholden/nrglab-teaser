@@ -299,13 +299,13 @@ img, svg {
 
 /* Neutral Cosmic Latte / grey smoke under the laser (strobe) layer and content.
    Plumes billow and roll across the full stage, including behind the logo and motto.
-   Motion is transform + opacity only. Overall layer opacity stays 0.3. */
+   Motion is transform + opacity only. Overall layer opacity stays 0.21. */
 .fog-stage {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.3;
+  opacity: 0.21;
 }
 .fog-plume,
 .fog-wisp {
