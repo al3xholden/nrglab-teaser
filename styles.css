@@ -143,7 +143,8 @@ html:not([data-charge]) .b0 { display: block; }
 }
 
 .headline {
-  margin-top: clamp(16px, 2.6vh, 28px);
+  /* Visual gap to the wordmark is matched to the battery-to-wordmark gap after measuring glyph bounds. */
+  margin-top: 10px;
   font-family: "Montserrat", var(--grotesk);
   font-weight: 600;
   font-size: clamp(16px, 1.55vw, 22px);
@@ -235,14 +236,14 @@ html:not([data-charge]) .b0 { display: block; }
   .place, .status { font-size: 10px; }
   .sub, .lane, .release { font-size: 10px; letter-spacing: 0.16em; }
   .sub, .lane { padding-left: 0.16em; }
-  .headline { font-size: 15px; }
+  .headline { font-size: 15px; margin-top: 10.7px; }
   .release p { padding-left: 0.16em; }
   .social a { font-size: 10px; letter-spacing: 0.18em; padding-left: 0.18em; }
   .social { gap: 2px 18px; }
 }
 
 @media (max-height: 720px) and (max-width: 520px) {
-  .headline { margin-top: 14px; }
+  .headline { margin-top: 10.7px; }
   .copy { margin-top: 20px; }
   .release { margin-top: 26px; }
 }
@@ -344,6 +345,7 @@ img, svg {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  isolation: isolate;
   opacity: 0.21;
 }
 .fog-plume,
@@ -542,18 +544,16 @@ img, svg {
   100% { transform: translate3d(14%, -8%, 0) rotate(16deg) scale(0.72); opacity: 0.1; }
 }
 
-/* Cold-white side laser beams: fixed background layer behind all content and grain.
+/* Cold-white side laser beams: fixed layer above every fog plume and behind content and grain.
    Tempo lock: 155 BPM 4/4. Quarter note = 60/155 = 0.3871s · 1 bar = 1.5484s · 2 bars = 3.0968s.
-   Centre fade is painted into each beam's own gradients (works everywhere); masks only add the screen-space side framing. */
+   Full original beam length is kept. The stage is isolated above the fog so a crossing beam stays bright. */
 .laser-stage {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
+  isolation: isolate;
   opacity: 1;
-  /* Side framing: beams stay visible at the edges and fade out before the centre column */
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
 }
 @keyframes laser-kick {
   0%, 100% { opacity: 0.70; }
@@ -580,31 +580,31 @@ img, svg {
   top: -3px; bottom: -3px;
   opacity: 0.35;
 }
-/* Beam paint = lengthwise cold-white fade (baked-in centre fade) under a vertical
-   transparent-to-white-to-transparent softening layer, so rotating lines stay smooth. */
+/* Beam paint stays cold-white along the full length. The old black edge gradient
+   darkened the fog under the faded tail and made a crossing beam look buried. */
 .laser-left {
   left: -4%;
   transform-origin: 0 50%;
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to right, #F4F8FF 0%, #E6F0FF 16%, rgba(230, 240, 255, 0.45) 34%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(244, 248, 255, 0.95) 42%, rgba(244, 248, 255, 0.95) 58%, transparent 100%),
+    linear-gradient(to right, #F4F8FF 0%, #E6F0FF 72%, rgba(230, 240, 255, 0.7) 90%, rgba(230, 240, 255, 0) 100%);
 }
 .laser-left::after {
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.25) 30%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.55) 40%, rgba(230, 240, 255, 0.55) 60%, transparent 100%),
+    linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.4) 88%, rgba(230, 240, 255, 0) 100%);
 }
 .laser-right {
   right: -4%;
   transform-origin: 100% 50%;
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to left, #F4F8FF 0%, #E6F0FF 16%, rgba(230, 240, 255, 0.45) 34%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(244, 248, 255, 0.95) 42%, rgba(244, 248, 255, 0.95) 58%, transparent 100%),
+    linear-gradient(to left, #F4F8FF 0%, #E6F0FF 72%, rgba(230, 240, 255, 0.7) 90%, rgba(230, 240, 255, 0) 100%);
 }
 .laser-right::after {
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.25) 30%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.55) 40%, rgba(230, 240, 255, 0.55) 60%, transparent 100%),
+    linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.4) 88%, rgba(230, 240, 255, 0) 100%);
 }
 
 /* Primary opposing beams: 1 bar (1.5484s) per sweep. Secondary counter-beams: 2 bars (3.0968s).
@@ -699,7 +699,7 @@ html:not([data-charge]) .laser-r2 { animation: laser-r2-cycle var(--laser-cycle)
   .fog-wisp { animation: none; }
 }
 
-/* Mobile: keep laser beams off the copy; smoke may still roll under the text */
+/* Mobile: smoke may still roll under the text. Beams keep their full length and stay above the fog. */
 @media (max-width: 520px) {
   .fog-puff { filter: blur(20px); }
   .fog-wisp { filter: blur(14px); }
@@ -712,28 +712,4 @@ html:not([data-charge]) .laser-r2 { animation: laser-r2-cycle var(--laser-cycle)
   .fog-r4 { width: 52vmax; height: 34vmax; right: -22vmax; }
   .fog-c1 { width: 70vmax; height: 42vmax; left: 8%; }
   .fog-c2 { width: 64vmax; height: 38vmax; left: 14%; }
-  .laser-stage {
-    -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
-    mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
-  }
-  .laser-left {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to right, #F4F8FF 0%, #E6F0FF 5%, rgba(230, 240, 255, 0.3) 9%, rgba(230, 240, 255, 0) 15%);
-  }
-  .laser-left::after {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.18) 8%, rgba(230, 240, 255, 0) 15%);
-  }
-  .laser-right {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to left, #F4F8FF 0%, #E6F0FF 5%, rgba(230, 240, 255, 0.3) 9%, rgba(230, 240, 255, 0) 15%);
-  }
-  .laser-right::after {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.18) 8%, rgba(230, 240, 255, 0) 15%);
-  }
 }
