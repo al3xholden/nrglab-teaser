@@ -50,14 +50,9 @@ body {
   text-rendering: geometricPrecision;
 }
 
-/* Whisper-light analog texture */
-.scanlines {
-  position: fixed; inset: 0; pointer-events: none; z-index: 5;
-  opacity: 0.028;
-  background: repeating-linear-gradient(to bottom, rgba(255, 248, 231, 1) 0 1px, rgba(0, 0, 0, 0) 1px 4px);
-}
+/* Whisper-light film grain, separate from the removed CRT scanline overlay */
 .grain {
-  position: fixed; inset: -50%; pointer-events: none; z-index: 6;
+  position: fixed; inset: -50%; pointer-events: none; z-index: 5;
   opacity: 0.04;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 240px 240px;
@@ -236,36 +231,36 @@ html[data-minimal="1"] .status { display: none; }
   display: block;
 }
 
-/* Block-by-block charge-up, played ONCE on page load, hard stepped LED snap.
+/* Block-by-block charge-up, looping every 6s, hard stepped LED snap.
    0/4 hold 0–20% (1.2s) · 1/4 20–35% (0.9s) · 2/4 35–50% (0.9s) · 3/4 50–65% (0.9s) · 4/4 from 65% (3.9s).
-   Runs once and holds the final 4/4 frame (fill-mode: forwards), so it never resets to 0/4.
+   Holds 4/4 until the cycle ends, then resets to 0/4 for the next fill.
    Unlit cells are fully hidden (opacity: 0). */
-/* Default: animate on initial load in pure CSS, no JS or attribute required */
+/* Default: animate on initial load, no JS or attribute required */
 .battery-cell { opacity: 0; }
-.battery-cell-1 { animation: battery-charge-1 6s steps(1, end) 1 forwards; }
-.battery-cell-2 { animation: battery-charge-2 6s steps(1, end) 1 forwards; }
-.battery-cell-3 { animation: battery-charge-3 6s steps(1, end) 1 forwards; }
-.battery-cell-4 { animation: battery-charge-4 6s steps(1, end) 1 forwards; }
+.battery-cell-1 { animation: battery-charge-1 6s steps(1, end) infinite; }
+.battery-cell-2 { animation: battery-charge-2 6s steps(1, end) infinite; }
+.battery-cell-3 { animation: battery-charge-3 6s steps(1, end) infinite; }
+.battery-cell-4 { animation: battery-charge-4 6s steps(1, end) infinite; }
 
 @keyframes battery-charge-1 {
-  0% { opacity: 0; }
-  20% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 19.99% { opacity: 0; }
+  20%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes battery-charge-2 {
-  0% { opacity: 0; }
-  35% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 34.99% { opacity: 0; }
+  35%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes battery-charge-3 {
-  0% { opacity: 0; }
-  50% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 49.99% { opacity: 0; }
+  50%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes battery-charge-4 {
-  0% { opacity: 0; }
-  65% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 64.99% { opacity: 0; }
+  65%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* Manual override: ?charge=0..4 (or BATTERY_STATE = 0–4) pins a static block count */
@@ -302,93 +297,213 @@ img, svg {
   user-drag: none;
 }
 
-/* Neutral Cosmic Latte / grey haze under the laser (strobe) layer.
-   Soft radial puffs sit on the side beams; only transform drifts, so the blur stays static.
-   Overall layer opacity is 0.3. Centre column stays clearer for motto and subtitle. */
+/* Neutral Cosmic Latte / grey smoke under the laser (strobe) layer and content.
+   Plumes billow and roll across the full stage, including behind the logo and motto.
+   Motion is transform + opacity only. Overall layer opacity stays 0.3. */
 .fog-stage {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
   opacity: 0.3;
-  /* Keep haze on the side-beam zones so the centre copy stays clear */
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 16%, transparent 40%, transparent 60%, #000 84%, #000 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 16%, transparent 40%, transparent 60%, #000 84%, #000 100%);
 }
-.fog {
+.fog-plume,
+.fog-wisp {
   position: absolute;
-  border-radius: 46% 54% 52% 48% / 42% 48% 52% 58%;
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, opacity;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
-  filter: blur(38px);
+}
+.fog-puff,
+.fog-wisp {
+  display: block;
+  border-radius: 48% 52% 46% 54% / 44% 50% 50% 56%;
+  filter: blur(26px);
   background:
-    radial-gradient(ellipse at 38% 42%, rgba(255, 248, 231, 0.78) 0%, rgba(255, 248, 231, 0) 46%),
-    radial-gradient(ellipse at 64% 58%, rgba(126, 130, 133, 0.62) 0%, rgba(126, 130, 133, 0) 52%),
-    radial-gradient(ellipse at 50% 50%, rgba(34, 36, 38, 0.28) 0%, rgba(22, 23, 24, 0) 72%);
+    radial-gradient(ellipse at 36% 40%, rgba(255, 248, 231, 0.7) 0%, rgba(255, 248, 231, 0) 46%),
+    radial-gradient(ellipse at 66% 60%, rgba(126, 130, 133, 0.58) 0%, rgba(126, 130, 133, 0) 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(34, 36, 38, 0.26) 0%, rgba(22, 23, 24, 0) 72%);
 }
-.fog-left-high {
-  width: 52vmax; height: 40vmax;
-  left: -20vmax; top: 10%;
-  animation: fog-drift-a 26s ease-in-out infinite alternate;
+.fog-puff {
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
-.fog-left-low {
-  width: 48vmax; height: 38vmax;
-  left: -16vmax; top: 50%;
-  animation: fog-drift-b 32s ease-in-out infinite alternate;
-}
-.fog-right-high {
-  width: 50vmax; height: 39vmax;
-  right: -20vmax; top: 14%;
-  animation: fog-drift-c 29s ease-in-out infinite alternate;
-}
-.fog-right-low {
-  width: 49vmax; height: 36vmax;
-  right: -16vmax; top: 48%;
-  animation: fog-drift-d 34s ease-in-out infinite alternate;
-}
-.fog-left-veil {
-  width: 34vmax; height: 62vmax;
-  left: -14vmax; top: 16%;
-  opacity: 0.78;
-  filter: blur(50px);
-  animation: fog-drift-e 38s ease-in-out infinite alternate;
-}
-.fog-right-veil {
-  width: 34vmax; height: 62vmax;
-  right: -14vmax; top: 14%;
-  opacity: 0.78;
-  filter: blur(50px);
-  animation: fog-drift-f 36s ease-in-out infinite alternate;
-}
-@keyframes fog-drift-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(5%, -4%, 0) scale(1.08); }
-}
-@keyframes fog-drift-b {
-  from { transform: translate3d(0, 0, 0) scale(1.04); }
-  to { transform: translate3d(4%, 5%, 0) scale(0.94); }
-}
-@keyframes fog-drift-c {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-5%, 4%, 0) scale(1.07); }
-}
-@keyframes fog-drift-d {
-  from { transform: translate3d(0, 0, 0) scale(0.96); }
-  to { transform: translate3d(-4%, -5%, 0) scale(1.06); }
-}
-@keyframes fog-drift-e {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(3%, 3%, 0) scale(1.05); }
-}
-@keyframes fog-drift-f {
-  from { transform: translate3d(0, 0, 0) scale(1.03); }
-  to { transform: translate3d(-3%, -3%, 0) scale(0.97); }
+.fog-wisp {
+  border-radius: 60% 40% 55% 45% / 40% 60% 40% 60%;
+  filter: blur(22px);
+  background:
+    radial-gradient(ellipse at 42% 48%, rgba(255, 248, 231, 0.7) 0%, rgba(255, 248, 231, 0) 52%),
+    radial-gradient(ellipse at 60% 55%, rgba(126, 130, 133, 0.55) 0%, rgba(126, 130, 133, 0) 62%);
 }
 
-/* Cold-white side laser beams: fixed background layer behind all content and scanlines.
+.fog-l1 { width: 46vmax; height: 34vmax; left: -18vmax; top: 6%; animation: plume-drift-l1 8.4s ease-in-out infinite; }
+.fog-l2 { width: 40vmax; height: 30vmax; left: -14vmax; top: 28%; animation: plume-drift-l2 10.2s ease-in-out infinite; }
+.fog-l3 { width: 44vmax; height: 32vmax; left: -16vmax; top: 50%; animation: plume-drift-l3 9.1s ease-in-out infinite; }
+.fog-l4 { width: 38vmax; height: 28vmax; left: -12vmax; top: 68%; animation: plume-drift-l4 11.4s ease-in-out infinite; }
+.fog-r1 { width: 44vmax; height: 33vmax; right: -18vmax; top: 8%; animation: plume-drift-r1 9.6s ease-in-out infinite; }
+.fog-r2 { width: 41vmax; height: 31vmax; right: -14vmax; top: 30%; animation: plume-drift-r2 8.8s ease-in-out infinite; }
+.fog-r3 { width: 45vmax; height: 32vmax; right: -16vmax; top: 52%; animation: plume-drift-r3 10.8s ease-in-out infinite; }
+.fog-r4 { width: 37vmax; height: 27vmax; right: -12vmax; top: 70%; animation: plume-drift-r4 7.8s ease-in-out infinite; }
+
+.fog-l1 .fog-puff { animation: plume-billow-a 6.2s ease-in-out infinite; }
+.fog-l2 .fog-puff { animation: plume-billow-b 7.4s ease-in-out infinite; }
+.fog-l3 .fog-puff { animation: plume-billow-c 5.8s ease-in-out infinite; }
+.fog-l4 .fog-puff { animation: plume-billow-d 8.1s ease-in-out infinite; }
+.fog-r1 .fog-puff { animation: plume-billow-b 6.8s ease-in-out infinite; }
+.fog-r2 .fog-puff { animation: plume-billow-a 7.1s ease-in-out infinite; }
+.fog-r3 .fog-puff { animation: plume-billow-d 5.6s ease-in-out infinite; }
+.fog-r4 .fog-puff { animation: plume-billow-c 7.9s ease-in-out infinite; }
+
+.fog-w1 { width: 28vmax; height: 12vmax; left: -6vmax; top: 22%; animation: wisp-curl-l1 5.4s ease-in-out infinite; }
+.fog-w2 { width: 24vmax; height: 10vmax; left: -4vmax; top: 58%; animation: wisp-curl-l2 6.6s ease-in-out infinite; }
+.fog-w3 { width: 22vmax; height: 11vmax; left: 2vmax; top: 38%; animation: wisp-curl-l3 7.2s ease-in-out infinite; }
+.fog-w4 { width: 28vmax; height: 12vmax; right: -6vmax; top: 24%; animation: wisp-curl-r1 5.9s ease-in-out infinite; }
+.fog-w5 { width: 24vmax; height: 10vmax; right: -4vmax; top: 60%; animation: wisp-curl-r2 6.3s ease-in-out infinite; }
+.fog-w6 { width: 22vmax; height: 11vmax; right: 2vmax; top: 40%; animation: wisp-curl-r3 7.6s ease-in-out infinite; }
+.fog-c1 { width: 42vmax; height: 30vmax; left: 28%; top: 18%; animation: plume-drift-c1 9.4s ease-in-out infinite; }
+.fog-c2 { width: 38vmax; height: 28vmax; left: 32%; top: 48%; animation: plume-drift-c2 8.2s ease-in-out infinite; }
+.fog-c1 .fog-puff { animation: plume-billow-c 6.4s ease-in-out infinite; }
+.fog-c2 .fog-puff { animation: plume-billow-a 7.3s ease-in-out infinite; }
+.fog-w7 { width: 26vmax; height: 10vmax; left: 22%; top: 32%; animation: wisp-curl-c1 6.1s ease-in-out infinite; }
+.fog-w8 { width: 24vmax; height: 11vmax; left: 48%; top: 54%; animation: wisp-curl-c2 5.7s ease-in-out infinite; }
+
+@keyframes plume-drift-l1 {
+  0% { transform: translate3d(0, 14%, 0) rotate(-12deg); }
+  35% { transform: translate3d(28%, -12%, 0) rotate(10deg); }
+  70% { transform: translate3d(16%, 8%, 0) rotate(-6deg); }
+  100% { transform: translate3d(0, 14%, 0) rotate(-12deg); }
+}
+@keyframes plume-drift-l2 {
+  0% { transform: translate3d(4%, 0, 0) rotate(10deg); }
+  40% { transform: translate3d(32%, 14%, 0) rotate(-9deg); }
+  75% { transform: translate3d(18%, -10%, 0) rotate(7deg); }
+  100% { transform: translate3d(4%, 0, 0) rotate(10deg); }
+}
+@keyframes plume-drift-l3 {
+  0% { transform: translate3d(0, -10%, 0) rotate(-8deg); }
+  30% { transform: translate3d(26%, 12%, 0) rotate(12deg); }
+  65% { transform: translate3d(36%, -6%, 0) rotate(-4deg); }
+  100% { transform: translate3d(0, -10%, 0) rotate(-8deg); }
+}
+@keyframes plume-drift-l4 {
+  0% { transform: translate3d(6%, 6%, 0) rotate(7deg); }
+  45% { transform: translate3d(30%, -14%, 0) rotate(-11deg); }
+  80% { transform: translate3d(14%, 8%, 0) rotate(4deg); }
+  100% { transform: translate3d(6%, 6%, 0) rotate(7deg); }
+}
+@keyframes plume-drift-r1 {
+  0% { transform: translate3d(0, 12%, 0) rotate(12deg); }
+  35% { transform: translate3d(-28%, -10%, 0) rotate(-10deg); }
+  70% { transform: translate3d(-14%, 10%, 0) rotate(6deg); }
+  100% { transform: translate3d(0, 12%, 0) rotate(12deg); }
+}
+@keyframes plume-drift-r2 {
+  0% { transform: translate3d(-4%, 0, 0) rotate(-10deg); }
+  40% { transform: translate3d(-32%, 12%, 0) rotate(9deg); }
+  75% { transform: translate3d(-16%, -12%, 0) rotate(-6deg); }
+  100% { transform: translate3d(-4%, 0, 0) rotate(-10deg); }
+}
+@keyframes plume-drift-r3 {
+  0% { transform: translate3d(0, -8%, 0) rotate(8deg); }
+  30% { transform: translate3d(-26%, 12%, 0) rotate(-12deg); }
+  65% { transform: translate3d(-36%, -6%, 0) rotate(4deg); }
+  100% { transform: translate3d(0, -8%, 0) rotate(8deg); }
+}
+@keyframes plume-drift-r4 {
+  0% { transform: translate3d(-6%, 6%, 0) rotate(-7deg); }
+  45% { transform: translate3d(-30%, -14%, 0) rotate(11deg); }
+  80% { transform: translate3d(-14%, 6%, 0) rotate(-4deg); }
+  100% { transform: translate3d(-6%, 6%, 0) rotate(-7deg); }
+}
+@keyframes plume-drift-c1 {
+  0% { transform: translate3d(-12%, 8%, 0) rotate(-8deg); }
+  40% { transform: translate3d(14%, -12%, 0) rotate(11deg); }
+  75% { transform: translate3d(6%, 10%, 0) rotate(-5deg); }
+  100% { transform: translate3d(-12%, 8%, 0) rotate(-8deg); }
+}
+@keyframes plume-drift-c2 {
+  0% { transform: translate3d(10%, -6%, 0) rotate(9deg); }
+  38% { transform: translate3d(-16%, 12%, 0) rotate(-10deg); }
+  72% { transform: translate3d(-4%, -8%, 0) rotate(6deg); }
+  100% { transform: translate3d(10%, -6%, 0) rotate(9deg); }
+}
+
+@keyframes plume-billow-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.72) rotate(-8deg); opacity: 0.22; }
+  40% { transform: translate3d(6%, -10%, 0) scale(1.32) rotate(9deg); opacity: 1; }
+  72% { transform: translate3d(-5%, 4%, 0) scale(1.02) rotate(-4deg); opacity: 0.48; }
+}
+@keyframes plume-billow-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.16) rotate(6deg); opacity: 0.62; }
+  38% { transform: translate3d(-8%, 8%, 0) scale(0.74) rotate(-10deg); opacity: 0.2; }
+  70% { transform: translate3d(5%, -7%, 0) scale(1.34) rotate(8deg); opacity: 0.96; }
+}
+@keyframes plume-billow-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.76) rotate(10deg); opacity: 0.28; }
+  45% { transform: translate3d(8%, 6%, 0) scale(1.36) rotate(-8deg); opacity: 1; }
+  78% { transform: translate3d(-6%, -8%, 0) scale(0.98) rotate(4deg); opacity: 0.42; }
+}
+@keyframes plume-billow-d {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.2) rotate(-6deg); opacity: 0.7; }
+  42% { transform: translate3d(7%, -8%, 0) scale(0.7) rotate(9deg); opacity: 0.18; }
+  74% { transform: translate3d(-5%, 6%, 0) scale(1.28) rotate(-9deg); opacity: 0.9; }
+}
+
+@keyframes wisp-curl-l1 {
+  0% { transform: translate3d(0, 16%, 0) rotate(-24deg) scale(0.7); opacity: 0.08; }
+  30% { transform: translate3d(34%, -16%, 0) rotate(16deg) scale(1.28); opacity: 0.95; }
+  65% { transform: translate3d(48%, 8%, 0) rotate(32deg) scale(1.08); opacity: 0.38; }
+  100% { transform: translate3d(12%, 22%, 0) rotate(-12deg) scale(0.68); opacity: 0.06; }
+}
+@keyframes wisp-curl-l2 {
+  0% { transform: translate3d(4%, -12%, 0) rotate(20deg) scale(0.75); opacity: 0.1; }
+  35% { transform: translate3d(38%, 14%, 0) rotate(-18deg) scale(1.32); opacity: 0.9; }
+  70% { transform: translate3d(22%, 28%, 0) rotate(-34deg) scale(0.92); opacity: 0.28; }
+  100% { transform: translate3d(4%, -12%, 0) rotate(20deg) scale(0.75); opacity: 0.1; }
+}
+@keyframes wisp-curl-l3 {
+  0% { transform: translate3d(-8%, 8%, 0) rotate(-16deg) scale(0.64); opacity: 0.08; }
+  40% { transform: translate3d(30%, -18%, 0) rotate(22deg) scale(1.3); opacity: 0.86; }
+  75% { transform: translate3d(44%, 6%, 0) rotate(36deg) scale(0.88); opacity: 0.22; }
+  100% { transform: translate3d(-8%, 8%, 0) rotate(-16deg) scale(0.64); opacity: 0.08; }
+}
+@keyframes wisp-curl-r1 {
+  0% { transform: translate3d(0, 14%, 0) rotate(24deg) scale(0.7); opacity: 0.08; }
+  30% { transform: translate3d(-34%, -16%, 0) rotate(-16deg) scale(1.28); opacity: 0.95; }
+  65% { transform: translate3d(-48%, 10%, 0) rotate(-32deg) scale(1.08); opacity: 0.38; }
+  100% { transform: translate3d(-12%, 22%, 0) rotate(12deg) scale(0.68); opacity: 0.06; }
+}
+@keyframes wisp-curl-r2 {
+  0% { transform: translate3d(-4%, -10%, 0) rotate(-20deg) scale(0.75); opacity: 0.1; }
+  35% { transform: translate3d(-38%, 14%, 0) rotate(18deg) scale(1.32); opacity: 0.9; }
+  70% { transform: translate3d(-22%, 28%, 0) rotate(34deg) scale(0.92); opacity: 0.28; }
+  100% { transform: translate3d(-4%, -10%, 0) rotate(-20deg) scale(0.75); opacity: 0.1; }
+}
+@keyframes wisp-curl-r3 {
+  0% { transform: translate3d(8%, 6%, 0) rotate(16deg) scale(0.64); opacity: 0.08; }
+  40% { transform: translate3d(-30%, -18%, 0) rotate(-22deg) scale(1.3); opacity: 0.86; }
+  75% { transform: translate3d(-44%, 6%, 0) rotate(-36deg) scale(0.88); opacity: 0.22; }
+  100% { transform: translate3d(8%, 6%, 0) rotate(16deg) scale(0.64); opacity: 0.08; }
+}
+@keyframes wisp-curl-c1 {
+  0% { transform: translate3d(-18%, 10%, 0) rotate(-20deg) scale(0.7); opacity: 0.1; }
+  35% { transform: translate3d(16%, -14%, 0) rotate(18deg) scale(1.26); opacity: 0.88; }
+  70% { transform: translate3d(28%, 8%, 0) rotate(30deg) scale(0.94); opacity: 0.3; }
+  100% { transform: translate3d(-18%, 10%, 0) rotate(-20deg) scale(0.7); opacity: 0.1; }
+}
+@keyframes wisp-curl-c2 {
+  0% { transform: translate3d(14%, -8%, 0) rotate(16deg) scale(0.72); opacity: 0.1; }
+  40% { transform: translate3d(-18%, 12%, 0) rotate(-20deg) scale(1.28); opacity: 0.9; }
+  75% { transform: translate3d(-26%, -6%, 0) rotate(-32deg) scale(0.9); opacity: 0.26; }
+  100% { transform: translate3d(14%, -8%, 0) rotate(16deg) scale(0.72); opacity: 0.1; }
+}
+
+/* Cold-white side laser beams: fixed background layer behind all content and grain.
    Tempo lock: 155 BPM 4/4. Quarter note = 60/155 = 0.3871s · 1 bar = 1.5484s · 2 bars = 3.0968s.
    Centre fade is painted into each beam's own gradients (works everywhere); masks only add the screen-space side framing. */
 .laser-stage {
@@ -400,12 +515,19 @@ img, svg {
   /* Side framing: beams stay visible at the edges and fade out before the centre column */
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
   mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
-  /* One-shot power-down: when the battery reaches 4/4 at 3.9s, fade the lasers out over 0.3s and keep them off */
-  animation: laser-power-off 0.3s ease-out 3.9s 1 forwards;
 }
-@keyframes laser-power-off {
-  from { opacity: 1; }
-  to { opacity: 0; }
+/* Charging loop: when the battery reaches 4/4 at 3.9s, dip the lasers and bring them back on the next angle pattern */
+html:not([data-charge]) .laser-stage {
+  animation: laser-restart 6s linear infinite;
+}
+html[data-charge] .laser-stage {
+  animation: none;
+  opacity: 1;
+}
+@keyframes laser-restart {
+  0%, 64.9% { opacity: 1; }
+  70% { opacity: 0; }
+  76%, 100% { opacity: 1; }
 }
 @keyframes laser-kick {
   0%, 100% { opacity: 0.70; }
@@ -471,31 +593,55 @@ img, svg {
 @keyframes laser-r1 { from { transform: translate3d(0, 0, 0) rotate(24deg); } to { transform: translate3d(0, 0, 0) rotate(-20deg); } }
 @keyframes laser-r2 { from { transform: translate3d(0, 0, 0) rotate(-22deg); } to { transform: translate3d(0, 0, 0) rotate(18deg); } }
 
+/* Pattern 1 is the default opening fan above.
+   Pattern 2: steeper cross, beams start nearer the top and bottom edges.
+   Pattern 3: shallower sweep, beams sit closer to the horizontal midline. */
+html[data-laser-pattern="2"] .laser-l1 { top: 22%; transform: translate3d(0, 0, 0) rotate(-38deg); animation: laser-l1-p2 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="2"] .laser-r1 { top: 28%; transform: translate3d(0, 0, 0) rotate(38deg); animation: laser-r1-p2 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="2"] .laser-l2 { top: 78%; transform: translate3d(0, 0, 0) rotate(36deg); animation: laser-l2-p2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="2"] .laser-r2 { top: 72%; transform: translate3d(0, 0, 0) rotate(-36deg); animation: laser-r2-p2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="3"] .laser-l1 { top: 38%; transform: translate3d(0, 0, 0) rotate(-12deg); animation: laser-l1-p3 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="3"] .laser-r1 { top: 42%; transform: translate3d(0, 0, 0) rotate(12deg); animation: laser-r1-p3 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="3"] .laser-l2 { top: 58%; transform: translate3d(0, 0, 0) rotate(10deg); animation: laser-l2-p3 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html[data-laser-pattern="3"] .laser-r2 { top: 54%; transform: translate3d(0, 0, 0) rotate(-10deg); animation: laser-r2-p3 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+
+@keyframes laser-l1-p2 { from { transform: translate3d(0, 0, 0) rotate(-38deg); } to { transform: translate3d(0, 0, 0) rotate(8deg); } }
+@keyframes laser-l2-p2 { from { transform: translate3d(0, 0, 0) rotate(36deg); } to { transform: translate3d(0, 0, 0) rotate(-10deg); } }
+@keyframes laser-r1-p2 { from { transform: translate3d(0, 0, 0) rotate(38deg); } to { transform: translate3d(0, 0, 0) rotate(-8deg); } }
+@keyframes laser-r2-p2 { from { transform: translate3d(0, 0, 0) rotate(-36deg); } to { transform: translate3d(0, 0, 0) rotate(10deg); } }
+@keyframes laser-l1-p3 { from { transform: translate3d(0, 0, 0) rotate(-12deg); } to { transform: translate3d(0, 0, 0) rotate(28deg); } }
+@keyframes laser-l2-p3 { from { transform: translate3d(0, 0, 0) rotate(10deg); } to { transform: translate3d(0, 0, 0) rotate(-26deg); } }
+@keyframes laser-r1-p3 { from { transform: translate3d(0, 0, 0) rotate(12deg); } to { transform: translate3d(0, 0, 0) rotate(-28deg); } }
+@keyframes laser-r2-p3 { from { transform: translate3d(0, 0, 0) rotate(-10deg); } to { transform: translate3d(0, 0, 0) rotate(26deg); } }
+
 /* Keep teaser content above the laser layer */
 .stage { z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
   .laser,
-  .laser-stage { animation: none; }
-  .laser-stage { opacity: 0; }
-  .fog { animation: none; }
+  .laser-stage,
+  html:not([data-charge]) .laser-stage { animation: none; }
+  .laser-stage,
+  html:not([data-charge]) .laser-stage,
+  html[data-charge] .laser-stage { opacity: 0; }
+  .fog-plume,
+  .fog-plume .fog-puff,
+  .fog-wisp { animation: none; }
 }
 
-/* Mobile: content fills most of the width, so pull the centre fade outward to keep beams off the battery, wordmark and text */
+/* Mobile: keep laser beams off the copy; smoke may still roll under the text */
 @media (max-width: 520px) {
-  .fog-stage {
-    -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.9) 6%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.9) 94%, #000 100%);
-    mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.9) 6%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.9) 94%, #000 100%);
-  }
-  .fog { filter: blur(26px); }
-  .fog-left-veil,
-  .fog-right-veil { filter: blur(34px); }
-  .fog-left-high { width: 70vmax; height: 48vmax; left: -38vmax; }
-  .fog-left-low { width: 66vmax; height: 44vmax; left: -34vmax; }
-  .fog-right-high { width: 68vmax; height: 46vmax; right: -38vmax; }
-  .fog-right-low { width: 66vmax; height: 42vmax; right: -34vmax; }
-  .fog-left-veil { width: 48vmax; left: -28vmax; }
-  .fog-right-veil { width: 48vmax; right: -28vmax; }
+  .fog-puff { filter: blur(20px); }
+  .fog-wisp { filter: blur(14px); }
+  .fog-l3, .fog-r3, .fog-w3, .fog-w6 { display: none; }
+  .fog-l1 { width: 62vmax; height: 42vmax; left: -28vmax; }
+  .fog-l2 { width: 56vmax; height: 38vmax; left: -24vmax; }
+  .fog-l4 { width: 54vmax; height: 36vmax; left: -22vmax; }
+  .fog-r1 { width: 60vmax; height: 40vmax; right: -28vmax; }
+  .fog-r2 { width: 56vmax; height: 38vmax; right: -24vmax; }
+  .fog-r4 { width: 52vmax; height: 34vmax; right: -22vmax; }
+  .fog-c1 { width: 70vmax; height: 42vmax; left: 8%; }
+  .fog-c2 { width: 64vmax; height: 38vmax; left: 14%; }
   .laser-stage {
     -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
     mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
