@@ -302,6 +302,92 @@ img, svg {
   user-drag: none;
 }
 
+/* Neutral Cosmic Latte / grey haze under the laser (strobe) layer.
+   Soft radial puffs sit on the side beams; only transform drifts, so the blur stays static.
+   Overall layer opacity is 0.3. Centre column stays clearer for motto and subtitle. */
+.fog-stage {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.3;
+  /* Keep haze on the side-beam zones so the centre copy stays clear */
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 16%, transparent 40%, transparent 60%, #000 84%, #000 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 16%, transparent 40%, transparent 60%, #000 84%, #000 100%);
+}
+.fog {
+  position: absolute;
+  border-radius: 46% 54% 52% 48% / 42% 48% 52% 58%;
+  pointer-events: none;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  filter: blur(38px);
+  background:
+    radial-gradient(ellipse at 38% 42%, rgba(255, 248, 231, 0.78) 0%, rgba(255, 248, 231, 0) 46%),
+    radial-gradient(ellipse at 64% 58%, rgba(126, 130, 133, 0.62) 0%, rgba(126, 130, 133, 0) 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(34, 36, 38, 0.28) 0%, rgba(22, 23, 24, 0) 72%);
+}
+.fog-left-high {
+  width: 52vmax; height: 40vmax;
+  left: -20vmax; top: 10%;
+  animation: fog-drift-a 26s ease-in-out infinite alternate;
+}
+.fog-left-low {
+  width: 48vmax; height: 38vmax;
+  left: -16vmax; top: 50%;
+  animation: fog-drift-b 32s ease-in-out infinite alternate;
+}
+.fog-right-high {
+  width: 50vmax; height: 39vmax;
+  right: -20vmax; top: 14%;
+  animation: fog-drift-c 29s ease-in-out infinite alternate;
+}
+.fog-right-low {
+  width: 49vmax; height: 36vmax;
+  right: -16vmax; top: 48%;
+  animation: fog-drift-d 34s ease-in-out infinite alternate;
+}
+.fog-left-veil {
+  width: 34vmax; height: 62vmax;
+  left: -14vmax; top: 16%;
+  opacity: 0.78;
+  filter: blur(50px);
+  animation: fog-drift-e 38s ease-in-out infinite alternate;
+}
+.fog-right-veil {
+  width: 34vmax; height: 62vmax;
+  right: -14vmax; top: 14%;
+  opacity: 0.78;
+  filter: blur(50px);
+  animation: fog-drift-f 36s ease-in-out infinite alternate;
+}
+@keyframes fog-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(5%, -4%, 0) scale(1.08); }
+}
+@keyframes fog-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(4%, 5%, 0) scale(0.94); }
+}
+@keyframes fog-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-5%, 4%, 0) scale(1.07); }
+}
+@keyframes fog-drift-d {
+  from { transform: translate3d(0, 0, 0) scale(0.96); }
+  to { transform: translate3d(-4%, -5%, 0) scale(1.06); }
+}
+@keyframes fog-drift-e {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(3%, 3%, 0) scale(1.05); }
+}
+@keyframes fog-drift-f {
+  from { transform: translate3d(0, 0, 0) scale(1.03); }
+  to { transform: translate3d(-3%, -3%, 0) scale(0.97); }
+}
+
 /* Cold-white side laser beams: fixed background layer behind all content and scanlines.
    Tempo lock: 155 BPM 4/4. Quarter note = 60/155 = 0.3871s · 1 bar = 1.5484s · 2 bars = 3.0968s.
    Centre fade is painted into each beam's own gradients (works everywhere); masks only add the screen-space side framing. */
@@ -309,7 +395,7 @@ img, svg {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   opacity: 1;
   /* Side framing: beams stay visible at the edges and fade out before the centre column */
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
@@ -392,10 +478,24 @@ img, svg {
   .laser,
   .laser-stage { animation: none; }
   .laser-stage { opacity: 0; }
+  .fog { animation: none; }
 }
 
 /* Mobile: content fills most of the width, so pull the centre fade outward to keep beams off the battery, wordmark and text */
 @media (max-width: 520px) {
+  .fog-stage {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.9) 6%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.9) 94%, #000 100%);
+    mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.9) 6%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.9) 94%, #000 100%);
+  }
+  .fog { filter: blur(26px); }
+  .fog-left-veil,
+  .fog-right-veil { filter: blur(34px); }
+  .fog-left-high { width: 70vmax; height: 48vmax; left: -38vmax; }
+  .fog-left-low { width: 66vmax; height: 44vmax; left: -34vmax; }
+  .fog-right-high { width: 68vmax; height: 46vmax; right: -38vmax; }
+  .fog-right-low { width: 66vmax; height: 42vmax; right: -34vmax; }
+  .fog-left-veil { width: 48vmax; left: -28vmax; }
+  .fog-right-veil { width: 48vmax; right: -28vmax; }
   .laser-stage {
     -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
     mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
