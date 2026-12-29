@@ -110,7 +110,6 @@ html:not([data-charge]) .b0 { display: block; }
 }
 
 .headline {
-  /* Visual gap to the wordmark is matched to the battery-to-wordmark gap after measuring glyph bounds. */
   margin-top: 10px;
   font-family: "Montserrat", var(--grotesk);
   font-weight: 600;
@@ -304,15 +303,14 @@ img, svg {
   user-drag: none;
 }
 
-/* Neutral Cosmic Latte / grey smoke under the laser (strobe) layer and content.
+/* Neutral Cosmic Latte / grey smoke above the laser layer and under the content.
    Plumes billow and roll across the full stage, including behind the logo and motto.
    Motion is transform + opacity only. Overall layer opacity stays 0.21. */
 .fog-stage {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
-  isolation: isolate;
+  z-index: 1;
   opacity: 0.21;
 }
 .fog-plume,
@@ -511,15 +509,14 @@ img, svg {
   100% { transform: translate3d(14%, -8%, 0) rotate(16deg) scale(0.72); opacity: 0.1; }
 }
 
-/* Cold-white side laser beams: fixed layer above every fog plume and behind content and grain.
+/* Cold-white side laser beams: fixed layer under the fog, content, and grain.
    Tempo lock: 155 BPM 4/4. Quarter note = 60/155 = 0.3871s · 1 bar = 1.5484s · 2 bars = 3.0968s.
-   Full original beam length is kept. The stage is isolated above the fog so a crossing beam stays bright. */
+   Each beam stays on its own half and soft-fades before the centre so the tip dissolves into the smoke. */
 .laser-stage {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 1;
-  isolation: isolate;
+  z-index: 0;
   opacity: 1;
 }
 @keyframes laser-kick {
@@ -530,7 +527,8 @@ img, svg {
   position: absolute;
   height: 4px;
   margin-top: -2px;
-  width: 78vmax;
+  /* Shorter than half the viewport, so a horizontal sweep stays on its own side. */
+  width: 44vw;
   will-change: transform;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -547,31 +545,31 @@ img, svg {
   top: -3px; bottom: -3px;
   opacity: 0.35;
 }
-/* Beam paint stays cold-white along the full length. The old black edge gradient
-   darkened the fog under the faded tail and made a crossing beam look buried. */
+/* Beam paint = cold-white near the source, then a long transparent fade at the tip.
+   Vertical softening uses transparency only, with no black end gradient. */
 .laser-left {
   left: -4%;
   transform-origin: 0 50%;
   background-image:
     linear-gradient(to bottom, transparent 0%, rgba(244, 248, 255, 0.95) 42%, rgba(244, 248, 255, 0.95) 58%, transparent 100%),
-    linear-gradient(to right, #F4F8FF 0%, #E6F0FF 72%, rgba(230, 240, 255, 0.7) 90%, rgba(230, 240, 255, 0) 100%);
+    linear-gradient(to right, #F4F8FF 0%, #E6F0FF 28%, rgba(230, 240, 255, 0.55) 58%, rgba(230, 240, 255, 0.18) 82%, rgba(230, 240, 255, 0) 100%);
 }
 .laser-left::after {
   background-image:
-    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.55) 40%, rgba(230, 240, 255, 0.55) 60%, transparent 100%),
-    linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.4) 88%, rgba(230, 240, 255, 0) 100%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.5) 38%, rgba(230, 240, 255, 0.5) 62%, transparent 100%),
+    linear-gradient(to right, rgba(230, 240, 255, 0.65) 0%, rgba(230, 240, 255, 0.28) 55%, rgba(230, 240, 255, 0) 100%);
 }
 .laser-right {
   right: -4%;
   transform-origin: 100% 50%;
   background-image:
     linear-gradient(to bottom, transparent 0%, rgba(244, 248, 255, 0.95) 42%, rgba(244, 248, 255, 0.95) 58%, transparent 100%),
-    linear-gradient(to left, #F4F8FF 0%, #E6F0FF 72%, rgba(230, 240, 255, 0.7) 90%, rgba(230, 240, 255, 0) 100%);
+    linear-gradient(to left, #F4F8FF 0%, #E6F0FF 28%, rgba(230, 240, 255, 0.55) 58%, rgba(230, 240, 255, 0.18) 82%, rgba(230, 240, 255, 0) 100%);
 }
 .laser-right::after {
   background-image:
-    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.55) 40%, rgba(230, 240, 255, 0.55) 60%, transparent 100%),
-    linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.4) 88%, rgba(230, 240, 255, 0) 100%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.5) 38%, rgba(230, 240, 255, 0.5) 62%, transparent 100%),
+    linear-gradient(to left, rgba(230, 240, 255, 0.65) 0%, rgba(230, 240, 255, 0.28) 55%, rgba(230, 240, 255, 0) 100%);
 }
 
 /* Primary opposing beams: 1 bar (1.5484s) per sweep. Secondary counter-beams: 2 bars (3.0968s).
@@ -666,7 +664,7 @@ html:not([data-charge]) .laser-r2 { animation: laser-r2-cycle var(--laser-cycle)
   .fog-wisp { animation: none; }
 }
 
-/* Mobile: smoke may still roll under the text. Beams keep their full length and stay above the fog. */
+/* Mobile: keep laser beams off the copy; smoke may still roll under the text */
 @media (max-width: 520px) {
   .fog-puff { filter: blur(20px); }
   .fog-wisp { filter: blur(14px); }
