@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired schranz, hard-techno, and hard-groove. In the lab.">
-  <title>NRGLAB™ — Underground Techno · Plymouth, UK</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261228d">
+  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired techno, hard-groove, and schranz. In the lab.">
+  <title>NRGLAB™</title>
+  <link rel="icon" href="favicon.svg?v=20261229g" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png?v=20261229g" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon-16.png?v=20261229g" type="image/png" sizes="16x16">
+  <link rel="shortcut icon" href="favicon.ico?v=20261229g">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261229g" sizes="180x180">
+  <link rel="stylesheet" href="styles.css?v=20261229h">
   <script>
-    /* Battery charge state. By default the battery charges in pure CSS (0/4 → 1/4 → 2/4 → 3/4 → 4/4 loop),
-       with no JS needed. To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
+    /* Battery charge state. By default the battery charges once on load across 4 bars at 155 BPM
+       (4 bars = 16 beats = 6.1935s), reaching full on a bar boundary, then stays full.
+       To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
        JS then adds data-charge="0".."4" and CSS shows that static state instead. */
     var BATTERY_STATE = 'charging';
     (function () {
@@ -33,6 +38,26 @@
   </script>
 </head>
 <body>
+  <div class="fog-stage" aria-hidden="true">
+    <span class="fog-plume fog-l1"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-l2"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-l3"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-l4"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r1"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r2"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r3"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r4"><span class="fog-puff"></span></span>
+    <span class="fog-wisp fog-w1"></span>
+    <span class="fog-wisp fog-w2"></span>
+    <span class="fog-wisp fog-w3"></span>
+    <span class="fog-wisp fog-w4"></span>
+    <span class="fog-wisp fog-w5"></span>
+    <span class="fog-wisp fog-w6"></span>
+    <span class="fog-plume fog-c1"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-c2"><span class="fog-puff"></span></span>
+    <span class="fog-wisp fog-w7"></span>
+    <span class="fog-wisp fog-w8"></span>
+  </div>
   <div class="laser-stage" aria-hidden="true">
     <span class="laser laser-left laser-l1"></span>
     <span class="laser laser-left laser-l2"></span>
@@ -40,7 +65,6 @@
     <span class="laser laser-right laser-r2"></span>
   </div>
   <div class="grain" aria-hidden="true"></div>
-  <div class="scanlines" aria-hidden="true"></div>
 
   <main class="stage">
     <div class="battery" role="img" aria-label="NRGLAB horizontal battery emblem">
@@ -58,16 +82,17 @@
       <img draggable="false" src="assets/wordmark-nrglab-english-latte.png" alt="NRGLAB™" width="1510" height="227">
     </h1>
 
+    <p class="headline">WE ARE IN THE LAB.</p>
+
     <p class="place">Plymouth, UK</p>
 
     <div class="copy">
-      <p class="headline">WE ARE IN THE LAB.</p>
-      <p class="sub">In Pursuit of NRG.<br class="mobile-break"> A story-driven artist universe.</p>
-      <p class="lane">Schranz · Hard-Techno · Hard-Groove</p>
+      <p class="sub">A story-driven artist universe -<br class="mobile-break"> In Pursuit of NRG.</p>
+      <p class="lane">Techno · Hard-Groove · Schranz</p>
     </div>
 
     <div class="release">
-      <p>Launch pending in 2027.</p>
+      <p>2027</p>
     </div>
 
     <p class="status">Closed to submissions.</p>

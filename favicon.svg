@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { fill: #000000; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #FFF8E7; }
+    }
+  </style>
+  <path class="ink" fill-rule="evenodd" d="M0 8h28v16H0V8zm2 2v12h24V10H2z"/>
+  <rect class="ink" x="30" y="12" width="2" height="6"/>
+  <rect class="ink" x="3" y="12" width="4" height="8"/>
+  <rect class="ink" x="9" y="12" width="4" height="8"/>
+  <rect class="ink" x="15" y="12" width="4" height="8"/>
+  <rect class="ink" x="21" y="12" width="4" height="8"/>
+</svg>

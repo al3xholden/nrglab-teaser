@@ -26,6 +26,10 @@
   --grotesk: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", "DejaVu Sans Mono", monospace;
   --glow: drop-shadow(0 0 14px rgba(255, 248, 231, 0.12));
+  --beat: calc(60s / 155);
+  --bar: calc(var(--beat) * 4);
+  --battery-cycle: calc(var(--bar) * 4);
+  --laser-cycle: calc(var(--bar) * 12);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,14 +54,9 @@ body {
   text-rendering: geometricPrecision;
 }
 
-/* Whisper-light analog texture */
-.scanlines {
-  position: fixed; inset: 0; pointer-events: none; z-index: 5;
-  opacity: 0.028;
-  background: repeating-linear-gradient(to bottom, rgba(255, 248, 231, 1) 0 1px, rgba(0, 0, 0, 0) 1px 4px);
-}
+/* Whisper-light film grain, separate from the removed CRT scanline overlay */
 .grain {
-  position: fixed; inset: -50%; pointer-events: none; z-index: 6;
+  position: fixed; inset: -50%; pointer-events: none; z-index: 5;
   opacity: 0.04;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 240px 240px;
@@ -78,7 +77,7 @@ body {
 /* Battery state switch */
 .battery {
   position: relative;
-  width: clamp(150px, 15vw, 214px);
+  width: clamp(105px, 10.5vw, 149.8px);
   aspect-ratio: 414 / 200;
   transform: translateX(4.1%); /* centre the battery body, not the tip */
   filter: var(--glow);
@@ -101,7 +100,7 @@ html:not([data-charge]) .b0 { display: block; }
   50% { filter: drop-shadow(0 0 18px rgba(255, 248, 231, 0.16)); opacity: 1; }
 }
 
-.wordmark { margin-top: calc(clamp(26px, 4.2vh, 44px) + 8px); line-height: 0; }
+.wordmark { margin-top: clamp(10px, 1.6vh, 16px); line-height: 0; }
 .wordmark img {
   display: block;
   width: clamp(210px, 22vw, 320px);
@@ -110,18 +109,8 @@ html:not([data-charge]) .b0 { display: block; }
   filter: var(--glow);
 }
 
-.place {
-  margin-top: clamp(16px, 2.4vh, 26px);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--grey);
-  padding-left: 0.22em;
-}
-
-.copy { margin-top: clamp(30px, 5.6vh, 60px); }
-
 .headline {
+  margin-top: 10px;
   font-family: "Montserrat", var(--grotesk);
   font-weight: 600;
   font-size: clamp(16px, 1.55vw, 22px);
@@ -131,9 +120,20 @@ html:not([data-charge]) .b0 { display: block; }
   padding-left: 0.2em;
 }
 
+.place {
+  margin-top: clamp(12px, 1.8vh, 18px);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--grey);
+  padding-left: 0.22em;
+}
+
+.copy { margin-top: clamp(22px, 4vh, 42px); }
+
 .sub {
   text-wrap: balance;
-  margin-top: clamp(12px, 1.8vh, 18px);
+  margin-top: 0;
   font-size: clamp(10.5px, 0.85vw, 12px);
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -197,19 +197,20 @@ html:not([data-charge]) .b0 { display: block; }
 .social a:hover, .social a:focus-visible { color: var(--latte); outline: none; }
 
 @media (max-width: 520px) {
-  .battery { width: 150px; }
+  .battery { width: 105px; }
   .wordmark img { width: 216px; }
   .place, .status { font-size: 10px; }
   .sub, .lane, .release { font-size: 10px; letter-spacing: 0.16em; }
   .sub, .lane { padding-left: 0.16em; }
-  .headline { font-size: 15px; }
+  .headline { font-size: 15px; margin-top: 10.7px; }
   .release p { padding-left: 0.16em; }
   .social a { font-size: 10px; letter-spacing: 0.18em; padding-left: 0.18em; }
   .social { gap: 2px 18px; }
 }
 
 @media (max-height: 720px) and (max-width: 520px) {
-  .copy { margin-top: 26px; }
+  .headline { margin-top: 10.7px; }
+  .copy { margin-top: 20px; }
   .release { margin-top: 26px; }
 }
 
@@ -225,6 +226,7 @@ html:not([data-charge]) .b0 { display: block; }
 }
 
 /* Optional ultra-minimal 0/4 state */
+html[data-minimal="1"] .headline,
 html[data-minimal="1"] .copy,
 html[data-minimal="1"] .release,
 html[data-minimal="1"] .status { display: none; }
@@ -236,36 +238,31 @@ html[data-minimal="1"] .status { display: none; }
   display: block;
 }
 
-/* Block-by-block charge-up, played ONCE on page load, hard stepped LED snap.
-   0/4 hold 0–20% (1.2s) · 1/4 20–35% (0.9s) · 2/4 35–50% (0.9s) · 3/4 50–65% (0.9s) · 4/4 from 65% (3.9s).
-   Runs once and holds the final 4/4 frame (fill-mode: forwards), so it never resets to 0/4.
-   Unlit cells are fully hidden (opacity: 0). */
-/* Default: animate on initial load in pure CSS, no JS or attribute required */
+/* Block-by-block charge-up once on load, over the same 4-bar 155 BPM span, hard stepped LED snap.
+   1/4 at 1 bar · 2/4 at 2 bars · 3/4 at 2.5 bars · 4/4 at 3 bars, then held full.
+   Full lands on a bar boundary, which is also when the first laser pattern morph begins.
+   The fill does not loop or empty. Unlit cells are fully hidden (opacity: 0). */
 .battery-cell { opacity: 0; }
-.battery-cell-1 { animation: battery-charge-1 6s steps(1, end) 1 forwards; }
-.battery-cell-2 { animation: battery-charge-2 6s steps(1, end) 1 forwards; }
-.battery-cell-3 { animation: battery-charge-3 6s steps(1, end) 1 forwards; }
-.battery-cell-4 { animation: battery-charge-4 6s steps(1, end) 1 forwards; }
+.battery-cell-1 { animation: battery-charge-1 var(--battery-cycle) steps(1, end) 1 forwards; }
+.battery-cell-2 { animation: battery-charge-2 var(--battery-cycle) steps(1, end) 1 forwards; }
+.battery-cell-3 { animation: battery-charge-3 var(--battery-cycle) steps(1, end) 1 forwards; }
+.battery-cell-4 { animation: battery-charge-4 var(--battery-cycle) steps(1, end) 1 forwards; }
 
 @keyframes battery-charge-1 {
-  0% { opacity: 0; }
-  20% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 24.99% { opacity: 0; }
+  25%, 100% { opacity: 1; }
 }
 @keyframes battery-charge-2 {
-  0% { opacity: 0; }
-  35% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 49.99% { opacity: 0; }
+  50%, 100% { opacity: 1; }
 }
 @keyframes battery-charge-3 {
-  0% { opacity: 0; }
-  50% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 62.49% { opacity: 0; }
+  62.5%, 100% { opacity: 1; }
 }
 @keyframes battery-charge-4 {
-  0% { opacity: 0; }
-  65% { opacity: 1; }
-  100% { opacity: 1; }
+  0%, 74.99% { opacity: 0; }
+  75%, 100% { opacity: 1; }
 }
 
 /* Manual override: ?charge=0..4 (or BATTERY_STATE = 0–4) pins a static block count */
@@ -282,10 +279,10 @@ html[data-charge="3"] .battery-cell-2,
 html[data-charge="3"] .battery-cell-3,
 html[data-charge="4"] .battery-cell { opacity: 1; }
 
-/* Reduced motion: static 0/4 hollow shell while charging; pinned states stay pinned */
+/* Reduced motion: static full battery on the default page; pinned states stay pinned */
 @media (prefers-reduced-motion: reduce) {
   .battery-cell { animation: none; }
-  html:not([data-charge]) .battery-cell,
+  html:not([data-charge]) .battery-cell { opacity: 1; }
   html[data-charge="0"] .battery-cell { opacity: 0; }
 }
 
@@ -302,122 +299,383 @@ img, svg {
   user-drag: none;
 }
 
-/* Cold-white side laser beams: fixed background layer behind all content and scanlines.
+/* Neutral Cosmic Latte / grey smoke above the laser layer and under the content.
+   Plumes billow and roll across the full stage, including behind the logo and motto.
+   Motion is transform + opacity only. Overall layer opacity stays 0.189. */
+.fog-stage {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.189;
+  /* Veil the beams underneath without raising fog opacity. */
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+.fog-plume,
+.fog-wisp {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+.fog-puff,
+.fog-wisp {
+  display: block;
+  border-radius: 48% 52% 46% 54% / 44% 50% 50% 56%;
+  filter: blur(26px);
+  background:
+    radial-gradient(ellipse at 36% 40%, rgba(255, 248, 231, 0.7) 0%, rgba(255, 248, 231, 0) 46%),
+    radial-gradient(ellipse at 66% 60%, rgba(126, 130, 133, 0.58) 0%, rgba(126, 130, 133, 0) 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(34, 36, 38, 0.26) 0%, rgba(22, 23, 24, 0) 72%);
+}
+.fog-puff {
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.fog-wisp {
+  border-radius: 60% 40% 55% 45% / 40% 60% 40% 60%;
+  filter: blur(22px);
+  background:
+    radial-gradient(ellipse at 42% 48%, rgba(255, 248, 231, 0.7) 0%, rgba(255, 248, 231, 0) 52%),
+    radial-gradient(ellipse at 60% 55%, rgba(126, 130, 133, 0.55) 0%, rgba(126, 130, 133, 0) 62%);
+}
+
+.fog-l1 { width: 46vmax; height: 34vmax; left: -18vmax; top: 6%; animation: plume-drift-l1 16.8s ease-in-out infinite; }
+.fog-l2 { width: 40vmax; height: 30vmax; left: -14vmax; top: 28%; animation: plume-drift-l2 20.4s ease-in-out infinite; }
+.fog-l3 { width: 44vmax; height: 32vmax; left: -16vmax; top: 50%; animation: plume-drift-l3 18.2s ease-in-out infinite; }
+.fog-l4 { width: 38vmax; height: 28vmax; left: -12vmax; top: 68%; animation: plume-drift-l4 22.8s ease-in-out infinite; }
+.fog-r1 { width: 44vmax; height: 33vmax; right: -18vmax; top: 8%; animation: plume-drift-r1 19.2s ease-in-out infinite; }
+.fog-r2 { width: 41vmax; height: 31vmax; right: -14vmax; top: 30%; animation: plume-drift-r2 17.6s ease-in-out infinite; }
+.fog-r3 { width: 45vmax; height: 32vmax; right: -16vmax; top: 52%; animation: plume-drift-r3 21.6s ease-in-out infinite; }
+.fog-r4 { width: 37vmax; height: 27vmax; right: -12vmax; top: 70%; animation: plume-drift-r4 15.6s ease-in-out infinite; }
+
+.fog-l1 .fog-puff { animation: plume-billow-a 12.4s ease-in-out infinite; }
+.fog-l2 .fog-puff { animation: plume-billow-b 14.8s ease-in-out infinite; }
+.fog-l3 .fog-puff { animation: plume-billow-c 11.6s ease-in-out infinite; }
+.fog-l4 .fog-puff { animation: plume-billow-d 16.2s ease-in-out infinite; }
+.fog-r1 .fog-puff { animation: plume-billow-b 13.6s ease-in-out infinite; }
+.fog-r2 .fog-puff { animation: plume-billow-a 14.2s ease-in-out infinite; }
+.fog-r3 .fog-puff { animation: plume-billow-d 11.2s ease-in-out infinite; }
+.fog-r4 .fog-puff { animation: plume-billow-c 15.8s ease-in-out infinite; }
+
+.fog-w1 { width: 28vmax; height: 12vmax; left: -6vmax; top: 22%; animation: wisp-curl-l1 10.8s ease-in-out infinite; }
+.fog-w2 { width: 24vmax; height: 10vmax; left: -4vmax; top: 58%; animation: wisp-curl-l2 13.2s ease-in-out infinite; }
+.fog-w3 { width: 22vmax; height: 11vmax; left: 2vmax; top: 38%; animation: wisp-curl-l3 14.4s ease-in-out infinite; }
+.fog-w4 { width: 28vmax; height: 12vmax; right: -6vmax; top: 24%; animation: wisp-curl-r1 11.8s ease-in-out infinite; }
+.fog-w5 { width: 24vmax; height: 10vmax; right: -4vmax; top: 60%; animation: wisp-curl-r2 12.6s ease-in-out infinite; }
+.fog-w6 { width: 22vmax; height: 11vmax; right: 2vmax; top: 40%; animation: wisp-curl-r3 15.2s ease-in-out infinite; }
+.fog-c1 { width: 42vmax; height: 30vmax; left: 28%; top: 18%; animation: plume-drift-c1 18.8s ease-in-out infinite; }
+.fog-c2 { width: 38vmax; height: 28vmax; left: 32%; top: 48%; animation: plume-drift-c2 16.4s ease-in-out infinite; }
+.fog-c1 .fog-puff { animation: plume-billow-c 12.8s ease-in-out infinite; }
+.fog-c2 .fog-puff { animation: plume-billow-a 14.6s ease-in-out infinite; }
+.fog-w7 { width: 26vmax; height: 10vmax; left: 22%; top: 32%; animation: wisp-curl-c1 12.2s ease-in-out infinite; }
+.fog-w8 { width: 24vmax; height: 11vmax; left: 48%; top: 54%; animation: wisp-curl-c2 11.4s ease-in-out infinite; }
+
+@keyframes plume-drift-l1 {
+  0% { transform: translate3d(0, 14%, 0) rotate(-12deg); }
+  35% { transform: translate3d(28%, -12%, 0) rotate(10deg); }
+  70% { transform: translate3d(16%, 8%, 0) rotate(-6deg); }
+  100% { transform: translate3d(0, 14%, 0) rotate(-12deg); }
+}
+@keyframes plume-drift-l2 {
+  0% { transform: translate3d(4%, 0, 0) rotate(10deg); }
+  40% { transform: translate3d(32%, 14%, 0) rotate(-9deg); }
+  75% { transform: translate3d(18%, -10%, 0) rotate(7deg); }
+  100% { transform: translate3d(4%, 0, 0) rotate(10deg); }
+}
+@keyframes plume-drift-l3 {
+  0% { transform: translate3d(0, -10%, 0) rotate(-8deg); }
+  30% { transform: translate3d(26%, 12%, 0) rotate(12deg); }
+  65% { transform: translate3d(36%, -6%, 0) rotate(-4deg); }
+  100% { transform: translate3d(0, -10%, 0) rotate(-8deg); }
+}
+@keyframes plume-drift-l4 {
+  0% { transform: translate3d(6%, 6%, 0) rotate(7deg); }
+  45% { transform: translate3d(30%, -14%, 0) rotate(-11deg); }
+  80% { transform: translate3d(14%, 8%, 0) rotate(4deg); }
+  100% { transform: translate3d(6%, 6%, 0) rotate(7deg); }
+}
+@keyframes plume-drift-r1 {
+  0% { transform: translate3d(0, 12%, 0) rotate(12deg); }
+  35% { transform: translate3d(-28%, -10%, 0) rotate(-10deg); }
+  70% { transform: translate3d(-14%, 10%, 0) rotate(6deg); }
+  100% { transform: translate3d(0, 12%, 0) rotate(12deg); }
+}
+@keyframes plume-drift-r2 {
+  0% { transform: translate3d(-4%, 0, 0) rotate(-10deg); }
+  40% { transform: translate3d(-32%, 12%, 0) rotate(9deg); }
+  75% { transform: translate3d(-16%, -12%, 0) rotate(-6deg); }
+  100% { transform: translate3d(-4%, 0, 0) rotate(-10deg); }
+}
+@keyframes plume-drift-r3 {
+  0% { transform: translate3d(0, -8%, 0) rotate(8deg); }
+  30% { transform: translate3d(-26%, 12%, 0) rotate(-12deg); }
+  65% { transform: translate3d(-36%, -6%, 0) rotate(4deg); }
+  100% { transform: translate3d(0, -8%, 0) rotate(8deg); }
+}
+@keyframes plume-drift-r4 {
+  0% { transform: translate3d(-6%, 6%, 0) rotate(-7deg); }
+  45% { transform: translate3d(-30%, -14%, 0) rotate(11deg); }
+  80% { transform: translate3d(-14%, 6%, 0) rotate(-4deg); }
+  100% { transform: translate3d(-6%, 6%, 0) rotate(-7deg); }
+}
+@keyframes plume-drift-c1 {
+  0% { transform: translate3d(-12%, 8%, 0) rotate(-8deg); }
+  40% { transform: translate3d(14%, -12%, 0) rotate(11deg); }
+  75% { transform: translate3d(6%, 10%, 0) rotate(-5deg); }
+  100% { transform: translate3d(-12%, 8%, 0) rotate(-8deg); }
+}
+@keyframes plume-drift-c2 {
+  0% { transform: translate3d(10%, -6%, 0) rotate(9deg); }
+  38% { transform: translate3d(-16%, 12%, 0) rotate(-10deg); }
+  72% { transform: translate3d(-4%, -8%, 0) rotate(6deg); }
+  100% { transform: translate3d(10%, -6%, 0) rotate(9deg); }
+}
+
+@keyframes plume-billow-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.72) rotate(-8deg); opacity: 0.22; }
+  40% { transform: translate3d(6%, -10%, 0) scale(1.32) rotate(9deg); opacity: 1; }
+  72% { transform: translate3d(-5%, 4%, 0) scale(1.02) rotate(-4deg); opacity: 0.48; }
+}
+@keyframes plume-billow-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.16) rotate(6deg); opacity: 0.62; }
+  38% { transform: translate3d(-8%, 8%, 0) scale(0.74) rotate(-10deg); opacity: 0.2; }
+  70% { transform: translate3d(5%, -7%, 0) scale(1.34) rotate(8deg); opacity: 0.96; }
+}
+@keyframes plume-billow-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.76) rotate(10deg); opacity: 0.28; }
+  45% { transform: translate3d(8%, 6%, 0) scale(1.36) rotate(-8deg); opacity: 1; }
+  78% { transform: translate3d(-6%, -8%, 0) scale(0.98) rotate(4deg); opacity: 0.42; }
+}
+@keyframes plume-billow-d {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.2) rotate(-6deg); opacity: 0.7; }
+  42% { transform: translate3d(7%, -8%, 0) scale(0.7) rotate(9deg); opacity: 0.18; }
+  74% { transform: translate3d(-5%, 6%, 0) scale(1.28) rotate(-9deg); opacity: 0.9; }
+}
+
+@keyframes wisp-curl-l1 {
+  0% { transform: translate3d(0, 16%, 0) rotate(-24deg) scale(0.7); opacity: 0.08; }
+  30% { transform: translate3d(34%, -16%, 0) rotate(16deg) scale(1.28); opacity: 0.95; }
+  65% { transform: translate3d(48%, 8%, 0) rotate(32deg) scale(1.08); opacity: 0.38; }
+  100% { transform: translate3d(12%, 22%, 0) rotate(-12deg) scale(0.68); opacity: 0.06; }
+}
+@keyframes wisp-curl-l2 {
+  0% { transform: translate3d(4%, -12%, 0) rotate(20deg) scale(0.75); opacity: 0.1; }
+  35% { transform: translate3d(38%, 14%, 0) rotate(-18deg) scale(1.32); opacity: 0.9; }
+  70% { transform: translate3d(22%, 28%, 0) rotate(-34deg) scale(0.92); opacity: 0.28; }
+  100% { transform: translate3d(4%, -12%, 0) rotate(20deg) scale(0.75); opacity: 0.1; }
+}
+@keyframes wisp-curl-l3 {
+  0% { transform: translate3d(-8%, 8%, 0) rotate(-16deg) scale(0.64); opacity: 0.08; }
+  40% { transform: translate3d(30%, -18%, 0) rotate(22deg) scale(1.3); opacity: 0.86; }
+  75% { transform: translate3d(44%, 6%, 0) rotate(36deg) scale(0.88); opacity: 0.22; }
+  100% { transform: translate3d(-8%, 8%, 0) rotate(-16deg) scale(0.64); opacity: 0.08; }
+}
+@keyframes wisp-curl-r1 {
+  0% { transform: translate3d(0, 14%, 0) rotate(24deg) scale(0.7); opacity: 0.08; }
+  30% { transform: translate3d(-34%, -16%, 0) rotate(-16deg) scale(1.28); opacity: 0.95; }
+  65% { transform: translate3d(-48%, 10%, 0) rotate(-32deg) scale(1.08); opacity: 0.38; }
+  100% { transform: translate3d(-12%, 22%, 0) rotate(12deg) scale(0.68); opacity: 0.06; }
+}
+@keyframes wisp-curl-r2 {
+  0% { transform: translate3d(-4%, -10%, 0) rotate(-20deg) scale(0.75); opacity: 0.1; }
+  35% { transform: translate3d(-38%, 14%, 0) rotate(18deg) scale(1.32); opacity: 0.9; }
+  70% { transform: translate3d(-22%, 28%, 0) rotate(34deg) scale(0.92); opacity: 0.28; }
+  100% { transform: translate3d(-4%, -10%, 0) rotate(-20deg) scale(0.75); opacity: 0.1; }
+}
+@keyframes wisp-curl-r3 {
+  0% { transform: translate3d(8%, 6%, 0) rotate(16deg) scale(0.64); opacity: 0.08; }
+  40% { transform: translate3d(-30%, -18%, 0) rotate(-22deg) scale(1.3); opacity: 0.86; }
+  75% { transform: translate3d(-44%, 6%, 0) rotate(-36deg) scale(0.88); opacity: 0.22; }
+  100% { transform: translate3d(8%, 6%, 0) rotate(16deg) scale(0.64); opacity: 0.08; }
+}
+@keyframes wisp-curl-c1 {
+  0% { transform: translate3d(-18%, 10%, 0) rotate(-20deg) scale(0.7); opacity: 0.1; }
+  35% { transform: translate3d(16%, -14%, 0) rotate(18deg) scale(1.26); opacity: 0.88; }
+  70% { transform: translate3d(28%, 8%, 0) rotate(30deg) scale(0.94); opacity: 0.3; }
+  100% { transform: translate3d(-18%, 10%, 0) rotate(-20deg) scale(0.7); opacity: 0.1; }
+}
+@keyframes wisp-curl-c2 {
+  0% { transform: translate3d(14%, -8%, 0) rotate(16deg) scale(0.72); opacity: 0.1; }
+  40% { transform: translate3d(-18%, 12%, 0) rotate(-20deg) scale(1.28); opacity: 0.9; }
+  75% { transform: translate3d(-26%, -6%, 0) rotate(-32deg) scale(0.9); opacity: 0.26; }
+  100% { transform: translate3d(14%, -8%, 0) rotate(16deg) scale(0.72); opacity: 0.1; }
+}
+
+/* Cold-white side laser beams: fixed layer under the fog, content, and grain.
    Tempo lock: 155 BPM 4/4. Quarter note = 60/155 = 0.3871s · 1 bar = 1.5484s · 2 bars = 3.0968s.
-   Centre fade is painted into each beam's own gradients (works everywhere); masks only add the screen-space side framing. */
+   Each beam stays on its own half and soft-fades before the centre so the tip dissolves into the smoke. */
 .laser-stage {
   position: fixed; inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
   opacity: 1;
-  /* Side framing: beams stay visible at the edges and fade out before the centre column */
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 14%, transparent 36%, transparent 64%, #000 86%, #000 100%);
-  /* One-shot power-down: when the battery reaches 4/4 at 3.9s, fade the lasers out over 0.3s and keep them off */
-  animation: laser-power-off 0.3s ease-out 3.9s 1 forwards;
-}
-@keyframes laser-power-off {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  /* Beams stay readable at the edges and dissolve before the tips, so smoke can cover the ends. */
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 8%, rgba(0, 0, 0, 0.72) 16%, rgba(0, 0, 0, 0.28) 26%, transparent 36%, transparent 64%, rgba(0, 0, 0, 0.28) 74%, rgba(0, 0, 0, 0.72) 84%, #000 92%, #000 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 8%, rgba(0, 0, 0, 0.72) 16%, rgba(0, 0, 0, 0.28) 26%, transparent 36%, transparent 64%, rgba(0, 0, 0, 0.28) 74%, rgba(0, 0, 0, 0.72) 84%, #000 92%, #000 100%);
 }
 @keyframes laser-kick {
-  0%, 100% { opacity: 0.70; }
-  50% { opacity: 0.56; }
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.25; }
 }
 .laser {
   position: absolute;
-  height: 4px;
-  margin-top: -2px;
-  width: 78vmax;
+  height: 7px;
+  margin-top: -3.5px;
+  /* Shorter than half the viewport, so a horizontal sweep stays on its own side. */
+  width: 44vw;
   will-change: transform;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform-style: preserve-3d;
-  /* Subtle kick pulse on each beam: one 0.3871s quarter note, peaking on each beat; opacity never exceeds 0.70 */
-  opacity: 0.70;
-  animation: laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  /* About 45% of the previous beam strength, so the 0.21 fog can veil the line. */
+  opacity: 0.32;
+  animation: laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 .laser::after {
-  /* Soft cold halo hugging the core, kept faint; also fades out before the centre */
+  /* Soft cold halo, kept faint so the core does not read as a hard bright line. */
   content: "";
   position: absolute;
   left: 0; right: 0;
-  top: -3px; bottom: -3px;
-  opacity: 0.35;
+  top: -5px; bottom: -5px;
+  opacity: 0.18;
 }
-/* Beam paint = lengthwise cold-white fade (baked-in centre fade) under a vertical
-   transparent-to-white-to-transparent softening layer, so rotating lines stay smooth. */
+/* Beam paint = softer cold-white near the source, then a long transparent fade before the tip. */
 .laser-left {
   left: -4%;
   transform-origin: 0 50%;
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to right, #F4F8FF 0%, #E6F0FF 16%, rgba(230, 240, 255, 0.45) 34%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.55) 38%, rgba(244, 248, 255, 0.72) 50%, rgba(230, 240, 255, 0.55) 62%, transparent 100%),
+    linear-gradient(to right, rgba(244, 248, 255, 0.85) 0%, rgba(230, 240, 255, 0.55) 24%, rgba(230, 240, 255, 0.28) 48%, rgba(230, 240, 255, 0.08) 70%, rgba(230, 240, 255, 0) 86%);
 }
 .laser-left::after {
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.25) 30%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.28) 50%, transparent 100%),
+    linear-gradient(to right, rgba(230, 240, 255, 0.4) 0%, rgba(230, 240, 255, 0.16) 42%, rgba(230, 240, 255, 0) 78%);
 }
 .laser-right {
   right: -4%;
   transform-origin: 100% 50%;
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to left, #F4F8FF 0%, #E6F0FF 16%, rgba(230, 240, 255, 0.45) 34%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.55) 38%, rgba(244, 248, 255, 0.72) 50%, rgba(230, 240, 255, 0.55) 62%, transparent 100%),
+    linear-gradient(to left, rgba(244, 248, 255, 0.85) 0%, rgba(230, 240, 255, 0.55) 24%, rgba(230, 240, 255, 0.28) 48%, rgba(230, 240, 255, 0.08) 70%, rgba(230, 240, 255, 0) 86%);
 }
 .laser-right::after {
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-    linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.25) 30%, rgba(230, 240, 255, 0) 52%);
+    linear-gradient(to bottom, transparent 0%, rgba(230, 240, 255, 0.28) 50%, transparent 100%),
+    linear-gradient(to left, rgba(230, 240, 255, 0.4) 0%, rgba(230, 240, 255, 0.16) 42%, rgba(230, 240, 255, 0) 78%);
 }
 
 /* Primary opposing beams: 1 bar (1.5484s) per sweep. Secondary counter-beams: 2 bars (3.0968s).
    Negative delays place each beam on a successive quarter-note of the 4/4 grid. */
-.laser-l1 { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); animation: laser-l1 1.5484s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.laser-r1 { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); animation: laser-r1 1.5484s cubic-bezier(0.37, 0, 0.63, 1) -0.7742s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.laser-l2 { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); animation: laser-l2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -0.3871s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.laser-r2 { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); animation: laser-r2 3.0968s cubic-bezier(0.37, 0, 0.63, 1) -1.1613s infinite alternate, laser-kick 0.3871s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-l1 { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); animation: laser-l1 var(--bar) cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-r1 { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); animation: laser-r1 var(--bar) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--bar) / -2) infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-l2 { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); animation: laser-l2 calc(var(--bar) * 2) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--beat) * -1) infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.laser-r2 { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); animation: laser-r2 calc(var(--bar) * 2) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--beat) * -3) infinite alternate, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 
 @keyframes laser-l1 { from { transform: translate3d(0, 0, 0) rotate(-24deg); } to { transform: translate3d(0, 0, 0) rotate(20deg); } }
 @keyframes laser-l2 { from { transform: translate3d(0, 0, 0) rotate(22deg); } to { transform: translate3d(0, 0, 0) rotate(-18deg); } }
 @keyframes laser-r1 { from { transform: translate3d(0, 0, 0) rotate(24deg); } to { transform: translate3d(0, 0, 0) rotate(-20deg); } }
 @keyframes laser-r2 { from { transform: translate3d(0, 0, 0) rotate(-22deg); } to { transform: translate3d(0, 0, 0) rotate(18deg); } }
 
+/* Charging loop: one continuous 12-bar timeline. Each pattern sweeps for 3 bars,
+   then morphs into the next pattern across the hold bar after the battery hits full.
+   No opacity dip and no animation restart, including the wrap from pattern 3 back to 1.
+   Pattern 1: opening fan. Pattern 2: steeper cross. Pattern 3: shallower midline sweep. */
+html:not([data-charge]) .laser-l1 { animation: laser-l1-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html:not([data-charge]) .laser-r1 { animation: laser-r1-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html:not([data-charge]) .laser-l2 { animation: laser-l2-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+html:not([data-charge]) .laser-r2 { animation: laser-r2-cycle var(--laser-cycle) linear infinite, laser-kick var(--beat) cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+
+@keyframes laser-l1-cycle {
+  0% { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); }
+  8.333% { top: 30%; transform: translate3d(0, 0, 0) rotate(20deg); }
+  16.667% { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); }
+  25% { top: 30%; transform: translate3d(0, 0, 0) rotate(20deg); }
+  33.333% { top: 22%; transform: translate3d(0, 0, 0) rotate(-38deg); }
+  41.667% { top: 22%; transform: translate3d(0, 0, 0) rotate(8deg); }
+  50% { top: 22%; transform: translate3d(0, 0, 0) rotate(-38deg); }
+  58.333% { top: 22%; transform: translate3d(0, 0, 0) rotate(8deg); }
+  66.667% { top: 38%; transform: translate3d(0, 0, 0) rotate(-12deg); }
+  75% { top: 38%; transform: translate3d(0, 0, 0) rotate(28deg); }
+  83.333% { top: 38%; transform: translate3d(0, 0, 0) rotate(-12deg); }
+  91.667% { top: 38%; transform: translate3d(0, 0, 0) rotate(28deg); }
+  100% { top: 30%; transform: translate3d(0, 0, 0) rotate(-24deg); }
+}
+@keyframes laser-r1-cycle {
+  0% { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); }
+  8.333% { top: 36%; transform: translate3d(0, 0, 0) rotate(-20deg); }
+  16.667% { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); }
+  25% { top: 36%; transform: translate3d(0, 0, 0) rotate(-20deg); }
+  33.333% { top: 28%; transform: translate3d(0, 0, 0) rotate(38deg); }
+  41.667% { top: 28%; transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { top: 28%; transform: translate3d(0, 0, 0) rotate(38deg); }
+  58.333% { top: 28%; transform: translate3d(0, 0, 0) rotate(-8deg); }
+  66.667% { top: 42%; transform: translate3d(0, 0, 0) rotate(12deg); }
+  75% { top: 42%; transform: translate3d(0, 0, 0) rotate(-28deg); }
+  83.333% { top: 42%; transform: translate3d(0, 0, 0) rotate(12deg); }
+  91.667% { top: 42%; transform: translate3d(0, 0, 0) rotate(-28deg); }
+  100% { top: 36%; transform: translate3d(0, 0, 0) rotate(24deg); }
+}
+@keyframes laser-l2-cycle {
+  0% { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); }
+  16.667% { top: 70%; transform: translate3d(0, 0, 0) rotate(-18deg); }
+  25% { top: 70%; transform: translate3d(0, 0, 0) rotate(2deg); }
+  33.333% { top: 78%; transform: translate3d(0, 0, 0) rotate(36deg); }
+  50% { top: 78%; transform: translate3d(0, 0, 0) rotate(-10deg); }
+  58.333% { top: 78%; transform: translate3d(0, 0, 0) rotate(13deg); }
+  66.667% { top: 58%; transform: translate3d(0, 0, 0) rotate(10deg); }
+  83.333% { top: 58%; transform: translate3d(0, 0, 0) rotate(-26deg); }
+  91.667% { top: 58%; transform: translate3d(0, 0, 0) rotate(-8deg); }
+  100% { top: 70%; transform: translate3d(0, 0, 0) rotate(22deg); }
+}
+@keyframes laser-r2-cycle {
+  0% { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); }
+  16.667% { top: 64%; transform: translate3d(0, 0, 0) rotate(18deg); }
+  25% { top: 64%; transform: translate3d(0, 0, 0) rotate(-2deg); }
+  33.333% { top: 72%; transform: translate3d(0, 0, 0) rotate(-36deg); }
+  50% { top: 72%; transform: translate3d(0, 0, 0) rotate(10deg); }
+  58.333% { top: 72%; transform: translate3d(0, 0, 0) rotate(-13deg); }
+  66.667% { top: 54%; transform: translate3d(0, 0, 0) rotate(-10deg); }
+  83.333% { top: 54%; transform: translate3d(0, 0, 0) rotate(26deg); }
+  91.667% { top: 54%; transform: translate3d(0, 0, 0) rotate(8deg); }
+  100% { top: 64%; transform: translate3d(0, 0, 0) rotate(-22deg); }
+}
+
 /* Keep teaser content above the laser layer */
 .stage { z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
   .laser,
-  .laser-stage { animation: none; }
+  .laser-stage,
+  html:not([data-charge]) .laser-l1,
+  html:not([data-charge]) .laser-r1,
+  html:not([data-charge]) .laser-l2,
+  html:not([data-charge]) .laser-r2 { animation: none; }
   .laser-stage { opacity: 0; }
+  .fog-plume,
+  .fog-plume .fog-puff,
+  .fog-wisp { animation: none; }
 }
 
-/* Mobile: content fills most of the width, so pull the centre fade outward to keep beams off the battery, wordmark and text */
+/* Mobile: keep laser beams off the copy; smoke may still roll under the text */
 @media (max-width: 520px) {
-  .laser-stage {
-    -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
-    mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.85) 5%, transparent 17%, transparent 83%, rgba(0, 0, 0, 0.85) 95%, #000 100%);
-  }
-  .laser-left {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to right, #F4F8FF 0%, #E6F0FF 5%, rgba(230, 240, 255, 0.3) 9%, rgba(230, 240, 255, 0) 15%);
-  }
-  .laser-left::after {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to right, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.18) 8%, rgba(230, 240, 255, 0) 15%);
-  }
-  .laser-right {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to left, #F4F8FF 0%, #E6F0FF 5%, rgba(230, 240, 255, 0.3) 9%, rgba(230, 240, 255, 0) 15%);
-  }
-  .laser-right::after {
-    background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.9) 100%),
-      linear-gradient(to left, rgba(230, 240, 255, 0.7) 0%, rgba(230, 240, 255, 0.18) 8%, rgba(230, 240, 255, 0) 15%);
-  }
+  .fog-puff { filter: blur(20px); }
+  .fog-wisp { filter: blur(14px); }
+  .fog-l3, .fog-r3, .fog-w3, .fog-w6 { display: none; }
+  .fog-l1 { width: 62vmax; height: 42vmax; left: -28vmax; }
+  .fog-l2 { width: 56vmax; height: 38vmax; left: -24vmax; }
+  .fog-l4 { width: 54vmax; height: 36vmax; left: -22vmax; }
+  .fog-r1 { width: 60vmax; height: 40vmax; right: -28vmax; }
+  .fog-r2 { width: 56vmax; height: 38vmax; right: -24vmax; }
+  .fog-r4 { width: 52vmax; height: 34vmax; right: -22vmax; }
+  .fog-c1 { width: 70vmax; height: 42vmax; left: 8%; }
+  .fog-c2 { width: 64vmax; height: 38vmax; left: 14%; }
 }
