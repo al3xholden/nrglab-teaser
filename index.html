@@ -4,13 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired schranz, hard-techno, and hard-groove. In the lab.">
+  <meta name="description" content="NRGLAB™ is an independent underground techno label from Plymouth, UK — early-2000s-inspired techno, hard-groove, and schranz. In the lab.">
   <title>NRGLAB™ — Underground Techno · Plymouth, UK</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261228d">
+  <link rel="stylesheet" href="styles.css?v=20261229g">
   <script>
-    /* Battery charge state. By default the battery charges in pure CSS (0/4 → 1/4 → 2/4 → 3/4 → 4/4 loop),
-       with no JS needed. To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
+    /* Poster fallback if WebGL is missing. The 3D module also sets this class on failure. */
+    (function () {
+      try {
+        var probe = document.createElement("canvas");
+        var gl = probe.getContext("webgl2") || probe.getContext("webgl") || probe.getContext("experimental-webgl");
+        if (!gl) document.documentElement.classList.add("lab-fallback");
+      } catch (err) {
+        document.documentElement.classList.add("lab-fallback");
+      }
+    })();
+  </script>
+  <script>
+    /* Battery charge state. By default the battery charges on a 4-bar 155 BPM loop
+       (4 bars = 16 beats = 6.1935s), reaching full on a bar boundary.
+       To pin a static block count, set BATTERY_STATE = 0–4, or use ?charge=0..4 for local preview;
        JS then adds data-charge="0".."4" and CSS shows that static state instead. */
     var BATTERY_STATE = 'charging';
     (function () {
@@ -33,6 +46,28 @@
   </script>
 </head>
 <body>
+  <canvas class="lab-canvas" id="lab-canvas" aria-hidden="true"></canvas>
+  <div class="lab-shade" aria-hidden="true"></div>
+  <div class="fog-stage" aria-hidden="true">
+    <span class="fog-plume fog-l1"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-l2"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-l3"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-l4"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r1"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r2"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r3"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-r4"><span class="fog-puff"></span></span>
+    <span class="fog-wisp fog-w1"></span>
+    <span class="fog-wisp fog-w2"></span>
+    <span class="fog-wisp fog-w3"></span>
+    <span class="fog-wisp fog-w4"></span>
+    <span class="fog-wisp fog-w5"></span>
+    <span class="fog-wisp fog-w6"></span>
+    <span class="fog-plume fog-c1"><span class="fog-puff"></span></span>
+    <span class="fog-plume fog-c2"><span class="fog-puff"></span></span>
+    <span class="fog-wisp fog-w7"></span>
+    <span class="fog-wisp fog-w8"></span>
+  </div>
   <div class="laser-stage" aria-hidden="true">
     <span class="laser laser-left laser-l1"></span>
     <span class="laser laser-left laser-l2"></span>
@@ -40,7 +75,6 @@
     <span class="laser laser-right laser-r2"></span>
   </div>
   <div class="grain" aria-hidden="true"></div>
-  <div class="scanlines" aria-hidden="true"></div>
 
   <main class="stage">
     <div class="battery" role="img" aria-label="NRGLAB horizontal battery emblem">
@@ -58,12 +92,13 @@
       <img draggable="false" src="assets/wordmark-nrglab-english-latte.png" alt="NRGLAB™" width="1510" height="227">
     </h1>
 
+    <p class="headline">WE ARE IN THE LAB.</p>
+
     <p class="place">Plymouth, UK</p>
 
     <div class="copy">
-      <p class="headline">WE ARE IN THE LAB.</p>
-      <p class="sub">In Pursuit of NRG.<br class="mobile-break"> A story-driven artist universe.</p>
-      <p class="lane">Schranz · Hard-Techno · Hard-Groove</p>
+      <p class="sub">A story-driven artist universe -<br class="mobile-break"> In Pursuit of NRG.</p>
+      <p class="lane">Techno · Hard-Groove · Schranz</p>
     </div>
 
     <div class="release">
@@ -82,5 +117,15 @@
       </ul>
     </nav>
   </footer>
+  <script type="module">
+    import("./js/lab-scene.js").catch(function () {
+      document.documentElement.classList.add("lab-fallback");
+    });
+  </script>
+  <noscript>
+    <style>
+      html, body { background: #000 url("assets/lab-poster.jpg") center / cover no-repeat; }
+    </style>
+  </noscript>
 </body>
 </html>
